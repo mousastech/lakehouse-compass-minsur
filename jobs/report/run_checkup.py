@@ -21,6 +21,12 @@ from datetime import datetime, timezone
 
 def _bootstrap_path() -> None:
     candidates: list[str] = []
+    # The bundle passes its files root (--bundle_root ${workspace.file_path}); in a
+    # spark_python_task __file__ does not point into the bundle. No /Workspace-wide search.
+    if "--bundle_root" in sys.argv:
+        i = sys.argv.index("--bundle_root")
+        if i + 1 < len(sys.argv) and sys.argv[i + 1]:
+            candidates.append(os.path.join(sys.argv[i + 1], "packages"))
     try:
         here = os.path.dirname(os.path.abspath(__file__))
         candidates += [os.path.join(here, "..", "..", "packages")]
