@@ -1,0 +1,56 @@
+{
+  "_doc": "User-facing release notes (newest first). The first entry's version MUST equal app/package.json version — bump both when releasing. Each deploy is also logged automatically (app_deploys table) and shown under Help → What's new.",
+  "releases": [
+    {
+      "version": "0.9.0",
+      "date": "2026-12-19",
+      "title": {
+        "en": "Multi-workspace, FinOps v2 and a smarter Ask Compass",
+        "pt-BR": "Multi-workspace, FinOps v2 e um Ask Compass mais inteligente",
+        "es": "Multi-workspace, FinOps v2 y un Ask Compass más inteligente"
+      },
+      "items": {
+        "en": [
+          "**One install, several workspaces (hub-and-spoke):** the scan reads remote workspaces through a read-only service principal; catalogs are attributed to the workspace they are bound to; environments are labelled (prod / non-prod).",
+          "**FinOps v2:** month-to-date with projection, spend by product over time, where each dollar goes (Sankey), showback by tag, effort × savings matrix, anomaly calendar.",
+          "**Compute cost guardrails:** clusters without a policy, policies without a DBU/hour cap, on-demand workers (spot), Photon on short jobs and interactive clusters.",
+          "**Usage:** rhythm by hour × weekday / day of month (SQL and classic compute) and user segments (SQL-only, Light, Heavy, Power) with the recommended compute.",
+          "**Genie Code:** checks the workspace instructions file and ships a template.",
+          "**Ask Compass:** knows all rules, the platform ontology, governed metrics and Dev × Prod comparison; answers render as formatted text; conversation with follow-ups.",
+          "**AIG-004:** admins can formally accept the agent-endpoint deviation (audited).",
+          "Language picker as a combo box; menu opens on Diagnose; Help page with release notes and deploy history."
+        ],
+        "pt-BR": [
+          "**Uma instalação, vários workspaces (hub-and-spoke):** o scan lê workspaces remotos por um service principal somente-leitura; os catálogos são atribuídos ao workspace a que estão vinculados; ambientes rotulados (prod / non-prod).",
+          "**FinOps v2:** mês até hoje com projeção, gasto por produto no tempo, para onde vai cada dólar (Sankey), showback por tag, matriz esforço × economia, calendário de anomalias.",
+          "**Guardrails de custo de compute:** clusters sem policy, policies sem teto de DBU/hora, workers on-demand (spot), Photon em jobs curtos e clusters interativos.",
+          "**Usage:** ritmo por hora × dia da semana / dia do mês (SQL e compute clássico) e segmentos de usuários (Só SQL, Light, Heavy, Power) com o compute recomendado.",
+          "**Genie Code:** verifica o arquivo de instruções do workspace e traz um template.",
+          "**Ask Compass:** conhece todas as regras, a ontologia da plataforma, métricas governadas e a comparação Dev × Prod; respostas formatadas; conversa com perguntas de seguimento.",
+          "**AIG-004:** admins podem aceitar formalmente o desvio do endpoint do agente (auditado).",
+          "Idioma em combo box; menu abre em Diagnose; página de Ajuda com notas de versão e histórico de deploys."
+        ],
+        "es": [
+          "**Una instalación, varios workspaces (hub-and-spoke):** el scan lee workspaces remotos con un service principal de solo lectura; los catálogos se atribuyen al workspace al que están vinculados; ambientes etiquetados (prod / non-prod).",
+          "**FinOps v2:** mes a la fecha con proyección, gasto por producto en el tiempo, a dónde va cada dólar (Sankey), showback por tag, matriz esfuerzo × ahorro, calendario de anomalías.",
+          "**Guardrails de costo de compute:** clusters sin policy, policies sin tope de DBU/hora, workers on-demand (spot), Photon en jobs cortos y clusters interactivos.",
+          "**Usage:** ritmo por hora × día de la semana / día del mes (SQL y compute clásico) y segmentos de usuarios (Solo SQL, Light, Heavy, Power) con el compute recomendado.",
+          "**Genie Code:** verifica el archivo de instrucciones del workspace e incluye una plantilla.",
+          "**Ask Compass:** conoce todas las reglas, la ontología de la plataforma, métricas gobernadas y la comparación Dev × Prod; respuestas formateadas; conversación con preguntas de seguimiento.",
+          "**AIG-004:** los admins pueden aceptar formalmente el desvío del endpoint del agente (auditado).",
+          "Idioma en combo box; el menú abre en Diagnose; página de Ayuda con notas de versión e historial de deploys."
+        ]
+      }
+    },
+    {
+      "version": "0.8",
+      "date": "2026-12-09",
+      "title": { "en": "Storage hygiene and metadata", "pt-BR": "Higiene de storage e metadados", "es": "Higiene de storage y metadatos" },
+      "items": {
+        "en": ["Storage domain: unread and idle tables, Predictive Optimization, bloat, partitioning → liquid clustering, savings cascade.", "Metadata & tags: tag profile, description quality reviews, sensitive data × protection."],
+        "pt-BR": ["Domínio Storage: tabelas não lidas e ociosas, Predictive Optimization, bloat, particionamento → liquid clustering, cascata de economia.", "Metadados e tags: perfil de tags, revisão de qualidade das descrições, dados sensíveis × proteção."],
+        "es": ["Dominio Storage: tablas no leídas e inactivas, Predictive Optimization, bloat, particionamiento → liquid clustering, cascada de ahorro.", "Metadatos y tags: perfil de tags, revisión de calidad de descripciones, datos sensibles × protección."]
+      }
+    }
+  ]
+}

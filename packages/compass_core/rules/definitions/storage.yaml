@@ -1,0 +1,151 @@
+rules:
+  - id: STO-001
+    domain: storage
+    title: Tables written but never read
+    description: >
+      Tables written on at least 5 days in the window with no read at all in Unity
+      Catalog lineage (every workspace, view reads included). The job or pipeline
+      that writes them keeps spending; its cost is split evenly across the tables
+      it writes. Lineage does not see reads made directly on storage paths.
+    severity: medium
+    level: RECOMMENDED
+    requires: [storage_metrics]
+    frameworks: []
+    waf_pillars: [cost_optimization, data_ai_governance]
+    agent_explainer: >
+      These tables are refreshed but nobody reads them. Confirm with the owner,
+      tag them for quarantine and stop or slow the producer — the attributed
+      producer cost is what comes back.
+    remediation: >
+      Confirm no consumer reads the table outside UC lineage, tag it for
+      quarantine (compass_quarantine) and pause or slow the producing job.
+    docs:
+      - https://docs.databricks.com/admin/system-tables/lineage.html
+
+  - id: STO-002
+    domain: storage
+    title: Idle tables (no writes, no reads)
+    description: >
+      Tables created before the window with no write and no read in it. They
+      hold storage, clutter discovery (and Genie) and usually have no owner left
+      who remembers them. Storage cost is estimated at the list object-storage price.
+    severity: low
+    level: RECOMMENDED
+    requires: [storage_metrics]
+    frameworks: []
+    waf_pillars: [cost_optimization, data_ai_governance]
+    agent_explainer: >
+      Nobody writes or reads these tables any more. Review them with the owner and
+      quarantine, archive or drop what is no longer needed.
+    remediation: >
+      Review idle tables with their owners; quarantine (tag), archive or drop them.
+    docs:
+      - https://docs.databricks.com/admin/system-tables/storage.html
+
+  - id: STO-003
+    domain: storage
+    title: Predictive Optimization off (managed) or not possible (external)
+    description: >
+      Managed tables with Predictive Optimization disabled miss automatic
+      OPTIMIZE, VACUUM and ANALYZE — small files, stale statistics and vacuumable
+      bytes accumulate. External tables cannot use it at all.
+    severity: medium
+    level: RECOMMENDED
+    requires: [storage_metrics]
+    frameworks: []
+    waf_pillars: [performance_efficiency, cost_optimization]
+    agent_explainer: >
+      Predictive Optimization keeps managed tables compact and vacuumed without
+      scheduled jobs. Turn it on; plan SET MANAGED for external tables that fit.
+    remediation: >
+      ALTER TABLE … ENABLE PREDICTIVE OPTIMIZATION (or at schema level); for
+      external tables plan ALTER TABLE … SET MANAGED (DBR 17.3 LTS+ / serverless).
+    docs:
+      - https://docs.databricks.com/optimizations/predictive-optimization.html
+
+  - id: STO-004
+    domain: storage
+    title: Time travel and vacuumable data larger than the active data
+    description: >
+      Managed tables (10 GB+) whose time-travel plus vacuumable bytes are at least
+      twice the active bytes — the signature of frequent MERGE/UPDATE/overwrite
+      without deletion vectors, or of retention longer than needed. Measured only
+      where system.storage.table_metrics_history populates those columns.
+    severity: medium
+    level: RECOMMENDED
+    requires: [storage_bloat]
+    frameworks: []
+    waf_pillars: [cost_optimization, performance_efficiency]
+    agent_explainer: >
+      These tables store far more old versions than live data. Enable deletion
+      vectors, keep Predictive Optimization on and review retention; the saving
+      assumes 80% of the excess is reclaimable at the list storage price.
+    remediation: >
+      ALTER TABLE … SET TBLPROPERTIES ('delta.enableDeletionVectors' = 'true'),
+      keep Predictive Optimization on (it runs VACUUM), review retention properties.
+    docs:
+      - https://docs.databricks.com/delta/deletion-vectors.html
+      - https://docs.databricks.com/sql/language-manual/delta-vacuum.html
+
+  - id: STO-005
+    domain: storage
+    title: Small or fragmented partitioned tables (liquid clustering candidates)
+    description: >
+      Partitioned tables whose average file is under 32 MB, or that are smaller
+      than 1 GB and do not need partitions at all, ranked by how much they are
+      read. Liquid clustering replaces partitioning and keeps files right-sized.
+      The partition scan runs under a time budget; when it runs out the rule is
+      reported as not evaluated.
+    severity: low
+    level: RECOMMENDED
+    requires: [storage_partitions]
+    frameworks: []
+    waf_pillars: [performance_efficiency]
+    agent_explainer: >
+      Partitioning is splitting these tables into small files that slow every
+      read. Move the most-read ones to liquid clustering with a one-off rewrite.
+    remediation: >
+      CREATE OR REPLACE TABLE … CLUSTER BY (…) AS SELECT * FROM … (one rewrite;
+      note the version first so RESTORE can roll back), or drop partitioning on
+      small tables.
+    docs:
+      - https://docs.databricks.com/delta/clustering.html
+
+  - id: STO-010
+    domain: storage
+    title: Unread or idle tables without a steward
+    description: >
+      Unread or idle tables that carry no steward/owner tag (Tag Profile role
+      "owner"). Nobody answers for them, which makes them the safest place to start
+      a quarantine — and a governance gap on their own.
+    severity: medium
+    level: RECOMMENDED
+    requires: [storage_metrics, tags]
+    frameworks: []
+    waf_pillars: [data_ai_governance, cost_optimization]
+    agent_explainer: >
+      These unused tables have no steward. Assign one or quarantine them first.
+    remediation: >
+      Assign a steward tag, or tag the table for quarantine and notify the UC owner.
+    docs:
+      - https://docs.databricks.com/database-objects/tags.html
+
+  - id: STO-011
+    domain: storage
+    title: Certified or gold tables nobody reads
+    description: >
+      Tables marked certified or gold (Tag Profile) with no reads in the window.
+      A curated asset nobody consumes is a governance inconsistency: consumers go
+      elsewhere, or the asset is obsolete and should be deprecated.
+    severity: medium
+    level: RECOMMENDED
+    requires: [storage_metrics, tags]
+    frameworks: []
+    waf_pillars: [data_ai_governance]
+    agent_explainer: >
+      Curated tables are not being used. Deprecate them or point consumers
+      (dashboards, Genie Agents) at them.
+    remediation: >
+      Deprecate the table or find out where consumers read instead and redirect them.
+    docs:
+      - https://docs.databricks.com/database-objects/tags.html

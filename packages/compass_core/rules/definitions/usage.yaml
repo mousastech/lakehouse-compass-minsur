@@ -1,0 +1,42 @@
+rules:
+  - id: USG-010
+    domain: usage
+    title: Query activity concentrated in a single identity
+    description: >
+      When one identity drives most query activity, the platform's value is
+      concentrated and adoption is shallow — a bus-factor and adoption risk.
+    severity: low
+    level: CONTEXT_DEPENDENT
+    requires: [query]
+    frameworks: []
+    waf_pillars: [operational_excellence]
+    agent_explainer: >
+      Most activity comes from one user/SP. Broaden enablement and confirm
+      service-principal workloads are attributed.
+    remediation: >
+      Drive enablement across teams; confirm SP-driven workloads are expected
+      and attributed to a use case.
+    docs:
+      - https://docs.databricks.com/admin/account-settings/usage.html
+
+  - id: USG-020
+    domain: usage
+    title: Light users run their own dedicated interactive clusters
+    description: >
+      Users whose classic usage is light (simple notebooks, few DBUs) but who own
+      dedicated interactive clusters pay for idle capacity a shared, IT-managed
+      cluster would amortise.
+    severity: low
+    level: RECOMMENDED
+    requires: [access, compute]
+    frameworks: []
+    waf_pillars: [cost_optimization]
+    agent_explainer: >
+      Segmenting users by behaviour (SQL-only, light, heavy, power) and matching
+      each to a compute type is the core FinOps lever on classic compute.
+    remediation: >
+      Move light users to a shared Standard-access cluster with small autoscaling,
+      spot with fallback and 30–60 min auto-termination; restrict their
+      cluster-creation rights.
+    docs:
+      - https://docs.databricks.com/aws/en/compute/

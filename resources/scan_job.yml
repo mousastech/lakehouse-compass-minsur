@@ -1,0 +1,43 @@
+resources:
+  jobs:
+    compass_scan:
+      name: lakehouse-compass-scan-${bundle.target}
+      description: "Lakehouse Compass scan job — evaluates rules and writes findings + scores to main.lakehouse_compass.* Delta tables. In DEMO_MODE it writes synthetic fixtures."
+      # One scan at a time — avoids duplicate concurrent runs piling up on the same workspace.
+      max_concurrent_runs: 1
+      tags:
+        project: lakehouse-compass
+        phase: "0"
+
+      # Let the app's service principal trigger this job (on-demand "Run scan" button).
+      permissions:
+        - level: CAN_MANAGE_RUN
+          service_principal_name: ${var.app_service_principal}
+
+      # Weekly check-up cadence (paused by default in Phase 0).
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: America/Sao_Paulo
+        pause_status: PAUSED
+
+      # notebook_task on serverless by default. Targets where spark_python_task hangs
+      # against UC add `existing_cluster_id` to this task in their (gitignored) target
+      # config; a target override can only add fields, so the task type must be shared.
+      tasks:
+        - task_key: scan
+          notebook_task:
+            notebook_path: ../jobs/scan/scan_notebook.py
+            base_parameters:
+              bundle_root: ${workspace.file_path}
+              mode: live
+              catalog: ${var.compass_catalog}
+              schema: ${var.compass_schema}
+              workspace_id: ${var.compass_workspace_id}
+              window_days: "30"
+              system_catalog: ${var.system_catalog}
+              skip_genie_readiness: "false"
+              tag_profile_json: ${var.tag_profile_json}
+              app_sp: ${var.app_service_principal}
+              domains_json: ${var.domains_json}
+              remote_auth_scope: ${var.remote_auth_scope}
+              remote_workspace_ids: ${var.remote_workspace_ids}

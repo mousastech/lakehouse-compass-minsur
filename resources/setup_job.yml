@@ -1,0 +1,30 @@
+resources:
+  jobs:
+    compass_setup:
+      name: lakehouse-compass-setup-${bundle.target}
+      description: "Lakehouse Compass — multi-workspace setup (reader SP, secret, grants) and governed LLM proxy endpoint. Triggered from Settings by a Compass admin; mode=dry_run plans, mode=apply executes. Results in setup_runs."
+      max_concurrent_runs: 1
+      tags:
+        project: lakehouse-compass
+      # The app SP triggers it from Settings (admin-only route); it runs as the job owner.
+      permissions:
+        - level: CAN_MANAGE_RUN
+          service_principal_name: ${var.app_service_principal}
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../jobs/setup/setup_notebook.py
+            base_parameters:
+              bundle_root: ${workspace.file_path}
+              mode: dry_run
+              catalog: ${var.compass_catalog}
+              schema: ${var.compass_schema}
+              remote_workspace_ids: ${var.remote_workspace_ids}
+              secret_scope: ${var.remote_auth_scope}
+              scanner_sp_name: compass-scanner
+              admin_auth_scope: ${var.setup_admin_scope}
+              enable_proxy: ${var.enable_llm_proxy}
+              llm_source_endpoint: ${var.compass_llm_endpoint}
+              proxy_endpoint_name: compass-llm-governed
+              app_sp: ${var.app_service_principal}
+              actor: ""

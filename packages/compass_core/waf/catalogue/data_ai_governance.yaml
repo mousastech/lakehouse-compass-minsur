@@ -1,0 +1,191 @@
+pillar: data_ai_governance
+# Data & AI Governance — Databricks WAF.
+# https://docs.databricks.com/en/lakehouse-architecture/data-governance/index.html
+controls:
+  - id: DG-META-01
+    principle: Metadata & discoverability
+    title: Tables carry descriptions
+    provenance: waf-docs
+    measurability: system_table
+    severity: medium
+    criteria: A high share of tables in the governed catalog have descriptions.
+    rule: GOV-025
+    remediation:
+      summary: Add descriptions to the most-queried tables; enforce coverage on gold assets.
+      doc_url: https://docs.databricks.com/en/data-governance/unity-catalog/index.html
+
+  - id: DG-META-02
+    principle: Metadata & discoverability
+    title: Governed tags are applied
+    provenance: waf-docs
+    measurability: system_table
+    severity: medium
+    criteria: Governed tags are applied for classification and discovery.
+    rule: GOV-016
+    remediation:
+      summary: Define a tag taxonomy and apply governed tags to eligible assets.
+      doc_url: https://docs.databricks.com/en/data-governance/unity-catalog/tags.html
+
+  - id: DG-META-03
+    principle: Metadata & discoverability
+    title: Descriptions carry meaning
+    provenance: extension
+    measurability: system_table
+    severity: medium
+    criteria: Column comments on curated assets are not generic, placeholders, name echoes or boilerplate.
+    rule: GOV-040
+    remediation:
+      summary: Rewrite weak comments with meaning, unit, grain and business rule — gold columns first.
+      doc_url: https://docs.databricks.com/aws/en/comments/
+
+  - id: DG-META-04
+    principle: Metadata & discoverability
+    title: Descriptions on priority assets pass review
+    provenance: extension
+    measurability: derived
+    severity: medium
+    criteria: Fewer than 20% of LLM-reviewed descriptions on priority tables are weak or poor.
+    rule: GOV-041
+    remediation:
+      summary: Review and propose the suggested rewrites on the Governance screen.
+      doc_url: https://docs.databricks.com/aws/en/comments/
+
+  - id: DG-OWN-01
+    principle: Ownership & stewardship
+    title: Curated assets have an owner
+    provenance: extension
+    measurability: system_table
+    severity: medium
+    criteria: Every gold-layer table carries an owner/steward tag (directly or from its schema).
+    rule: GOV-030
+    remediation:
+      summary: Tag gold tables or their schemas with the accountable owner/steward.
+      doc_url: https://docs.databricks.com/en/data-governance/unity-catalog/tags.html
+
+  - id: DG-OWN-02
+    principle: Ownership & stewardship
+    title: Each domain has a steward
+    provenance: extension
+    measurability: system_table
+    severity: low
+    criteria: Every business domain has at least one owner/steward-tagged asset.
+    rule: GOV-033
+    remediation:
+      summary: Name a steward per domain and tag the domain's schemas.
+      doc_url: https://docs.databricks.com/en/data-governance/unity-catalog/tags.html
+
+  - id: DG-CERT-01
+    principle: Metadata & discoverability
+    title: Canonical gold tables are certified
+    provenance: extension
+    measurability: system_table
+    severity: low
+    criteria: Gold-layer tables are certified with system.certification_status.
+    rule: GOV-031
+    remediation:
+      summary: Certify canonical gold tables; mark retired ones deprecated.
+      doc_url: https://docs.databricks.com/aws/en/admin/governed-tags/
+
+  - id: DG-TAG-01
+    principle: Tag governance
+    title: One governed key per concept
+    provenance: extension
+    measurability: system_table
+    severity: low
+    criteria: No key/value spelling variants; each Tag Profile role is carried by one key.
+    rule: GOV-034
+    remediation:
+      summary: Consolidate variant keys and values into one governed key per concept.
+      doc_url: https://docs.databricks.com/aws/en/admin/governed-tags/
+
+  - id: DG-TAG-02
+    principle: Tag governance
+    title: Governed tags only carry allowed values
+    provenance: extension
+    measurability: rest_api
+    severity: medium
+    criteria: Every assignment of a governed key uses a value from its tag policy.
+    rule: GOV-035
+    remediation:
+      summary: Re-tag assignments with allowed values or extend the policy.
+      doc_url: https://docs.databricks.com/aws/en/admin/governed-tags/manage-governed-tags
+
+  - id: DG-CLASS-01
+    principle: Classification
+    title: Data Classification is enabled on business catalogs
+    provenance: extension
+    measurability: rest_api
+    severity: low
+    criteria: Managed catalogs have a Data Classification configuration.
+    rule: GOV-036
+    remediation:
+      summary: Enable Data Classification per catalog; review results before auto-tagging.
+      doc_url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification
+
+  - id: DG-AI-01
+    principle: AI governance
+    title: Genie Agents are curated
+    provenance: waf-docs
+    measurability: rest_api
+    severity: medium
+    criteria: Genie Agents have descriptions, instructions and sample questions.
+    rule: GEN-001
+    remediation:
+      summary: Add descriptions, instructions and certified sample questions to each agent.
+      doc_url: https://docs.databricks.com/en/genie/index.html
+
+  - id: DG-AI-02
+    principle: AI governance
+    title: Genie Agents built on certified metric views
+    provenance: waf-docs
+    measurability: rest_api
+    severity: medium
+    criteria: Core-metric Genie Agents sit on certified UC metric views.
+    rule: GEN-013
+    remediation:
+      summary: Define and certify UC metric views for the agent's core metrics.
+      doc_url: https://docs.databricks.com/en/genie/index.html
+
+  - id: DG-LIN-01
+    principle: Lineage & auditability
+    title: Data and model lineage captured
+    provenance: waf-docs
+    measurability: attestation
+    severity: medium
+    criteria: Table and model lineage is available for governed assets.
+    remediation:
+      summary: Rely on UC automatic lineage; ensure jobs/notebooks run under UC.
+      doc_url: https://docs.databricks.com/en/data-governance/unity-catalog/data-lineage.html
+
+  - id: DG-ACL-01
+    principle: Fine-grained access
+    title: Row filters and column masks for governance
+    provenance: waf-docs
+    measurability: attestation
+    severity: medium
+    criteria: Sensitive/regulated data uses row filters and column masks.
+    remediation:
+      summary: Apply row filters and column masks to governed sensitive data.
+      doc_url: https://docs.databricks.com/en/data-governance/unity-catalog/row-and-column-filters.html
+
+  - id: DG-DQ-01
+    principle: Data quality
+    title: Data-quality expectations enforced
+    provenance: waf-docs
+    measurability: attestation
+    severity: medium
+    criteria: Pipelines enforce expectations; quality is monitored.
+    remediation:
+      summary: Add DLT/Lakeflow expectations and Lakehouse Monitoring for data quality.
+      doc_url: https://docs.databricks.com/en/lakehouse-monitoring/index.html
+
+  - id: DG-MOD-01
+    principle: Catalog design
+    title: Medallion catalog/schema design
+    provenance: waf-docs
+    measurability: attestation
+    severity: low
+    criteria: A medallion (bronze/silver/gold) catalog strategy is in place.
+    remediation:
+      summary: Adopt a medallion catalog/schema design with environment-aware bindings.
+      doc_url: https://docs.databricks.com/en/lakehouse/medallion.html

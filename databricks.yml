@@ -1,0 +1,93 @@
+bundle:
+  name: lakehouse-compass
+
+# Lakehouse Compass — the Databricks platform doctor.
+# Phase 0: deployable AppKit shell in DEMO_MODE + compass_core rule engine
+# skeleton + scan / report / digest / setup jobs. See docs/DEPLOYMENT.md.
+
+include:
+  - resources/*.yml
+  # Optional, gitignored: customer-specific targets (never committed to this public repo).
+  - "*.local.yml"
+
+variables:
+  app_name:
+    description: Name of the Databricks App (lowercase, digits, hyphens; unique in the workspace).
+    default: lakehouse-compass
+  sql_warehouse_id:
+    description: SQL Warehouse the app uses to read <catalog>.lakehouse_compass.* Delta.
+    default: ""  # REQUIRED — set in databricks.local.yml
+  compass_catalog:
+    description: Catalog holding the lakehouse_compass schema (per workspace; main is not always accessible).
+    default: main
+  compass_schema:
+    description: Schema holding the Compass tables.
+    default: lakehouse_compass
+  remote_workspace_ids:
+    description: >-
+      Comma-separated ids of remote workspaces the scan also covers (hub-and-spoke).
+      compass_workspace_id stays the single local/home workspace (report + digest use it).
+    default: ""
+  setup_admin_scope:
+    description: >-
+      Optional hub secret scope with remote_admin_client_id / remote_admin_client_secret of a
+      service principal that is admin of the remote workspaces. When set, the setup job assigns
+      the reader SP and grants read access there; otherwise those steps are listed as
+      needs_admin with the exact action.
+    default: ""
+  enable_llm_proxy:
+    description: Create/refresh the governed external-model LLM proxy (compass-llm-governed) in the setup job.
+    default: "false"
+  remote_auth_scope:
+    description: >-
+      Hub secret scope with the scanner service principal OAuth credentials
+      (keys scanner_client_id / scanner_client_secret). Set it to scan remote
+      workspaces' REST APIs from this one install; empty = single-workspace behaviour.
+    default: ""
+  compass_workspace_id:
+    description: Numeric id of the workspace the scan/report/digest jobs target.
+    default: ""  # REQUIRED — set in databricks.local.yml
+  app_service_principal:
+    description: The Compass app's service principal (grants + report-job CAN_MANAGE_RUN). Set per target after the app's first deploy.
+    default: ""  # REQUIRED — set in databricks.local.yml (app SP application id)
+  compass_llm_endpoint:
+    description: Serving endpoint bound to the Compass Agent (compass-llm). Must exist in the target workspace.
+    default: databricks-claude-sonnet-4-5
+  system_catalog:
+    description: Catalog holding the system-table source. "system" = the metastore-wide system catalog; some governed deployments (e.g. centrally governed platforms) expose a per-catalog mirror (<catalog>.billing/access/compute/...) with identical table names.
+    default: system
+  scan_cluster_id:
+    description: All-purpose cluster the scan notebook runs on (used where spark_python_task hangs against UC on some workspaces). Empty elsewhere.
+    default: ""
+  tag_profile_json:
+    description: Optional JSON extending the default Tag Profile (packages/compass_core/tag_profile.yaml) with this deployment's tag keys, e.g. {"roles":{"domain":{"keys":["bu"]}}}. Set it in the target's local config.
+    default: ""
+  domains_json:
+    description: 'Optional JSON list of business domains for the six-layer Genie Ontology readiness ladder, e.g. [{"name":"Sales","schemas":["cat.sales_bronze","cat.sales_gold"]}]. Empty skips it. Set it in the target''s local config.'
+    default: ""
+
+targets:
+  # dev is the default target for Phase 0 work.
+  dev:
+    default: true
+    mode: development
+    workspace:
+      # Per-user root so multiple developers never collide.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+  staging:
+    mode: development
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - level: CAN_MANAGE
+        user_name: ${workspace.current_user.userName}
+
+  # Deployment-specific targets (host, workspace id, warehouse, app SP, catalog)
+  # live in a gitignored databricks.local.yml — copy databricks.local.yml.example.
+  # The workspace host comes from the CLI profile (-p) when a target sets none.

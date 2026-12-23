@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakehouse Compass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --lava: #ff3621;
+    --lava-ink: #d92a17;
+    --navy: #1b3139;
+    --navy-2: #14262c;
+    --bg: #ffffff;
+    --page: #f7f5f2;
+    --surface: #ffffff;
+    --surface-2: #faf8f5;
+    --ink: #16242a;
+    --muted: #5c6a70;
+    --faint: #636f74;
+    --border: #e7e2db;
+    --border-strong: #d8d1c7;
+    --code-bg: #f4f1ec;
+    --code-ink: #2a3a41;
+    --accent: var(--lava);
+    --note: #2a73b0;
+    --good: #1a9d5a;
+    --warn: #d8890b;
+    --crit: #c4342b;
+    --sidebar-bg: #ffffff;
+    --header-bg: #1b3139;
+    --header-ink: #f3f1ee;
+    --shadow: 0 1px 2px rgba(20,38,44,.06), 0 6px 20px rgba(20,38,44,.05);
+    --radius: 10px;
+    --maxw: 1360px;
+    --content: 780px;
+    --sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1719;
+      --page: #0b1214;
+      --surface: #131e22;
+      --surface-2: #17242a;
+      --ink: #e7edee;
+      --muted: #9aabb1;
+      --faint: #7f9298;
+      --border: #24343a;
+      --border-strong: #31454c;
+      --code-bg: #0b1316;
+      --code-ink: #cdd9dc;
+      --header-bg: #0a1215;
+      --header-ink: #eef3f4;
+      --sidebar-bg: #0f1719;
+      --lava: #ff5a44;
+      --lava-ink: #ff6f5b;
+      --note: #62a8e6;
+      --good: #35c47e;
+      --warn: #f0a83a;
+      --crit: #f0655c;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1719;
+    --page: #0b1214;
+    --surface: #131e22;
+    --surface-2: #17242a;
+    --ink: #e7edee;
+    --muted: #9aabb1;
+    --faint: #7f9298;
+    --border: #24343a;
+    --border-strong: #31454c;
+    --code-bg: #0b1316;
+    --code-ink: #cdd9dc;
+    --header-bg: #0a1215;
+    --header-ink: #eef3f4;
+    --sidebar-bg: #0f1719;
+    --lava: #ff5a44;
+    --lava-ink: #ff6f5b;
+    --note: #62a8e6;
+    --good: #35c47e;
+    --warn: #f0a83a;
+    --crit: #f0655c;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--lava-ink); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, kbd { font-family: var(--mono); }
+
+  /* ---- Header ---- */
+  header.top {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 50;
+    background: var(--header-bg);
+    color: var(--header-ink);
+    border-bottom: 3px solid var(--lava);
+  }
+  .top-inner {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand .logo {
+    width: 30px; height: 30px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    background: var(--lava);
+  }
+  .brand b { font-size: 16px; font-weight: 700; letter-spacing: -.2px; color: var(--header-ink); }
+  .brand span { color: #a9bcc2; font-weight: 500; font-size: 12px; letter-spacing: .3px; }
+  .top-spacer { flex: 1; }
+  .top-tag {
+    font-size: 12px; color: #b6c6cb;
+    border: 1px solid rgba(255,255,255,.16);
+    padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  /* language switch */
+  .langsw { display: inline-flex; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; overflow: hidden; }
+  .langsw button {
+    appearance: none; background: transparent; border: 0; cursor: pointer;
+    color: #b6c6cb; font: 600 11.5px/1 var(--sans); letter-spacing: .3px;
+    padding: 6px 9px;
+  }
+  .langsw button + button { border-left: 1px solid rgba(255,255,255,.14); }
+  .langsw button:hover { background: rgba(255,255,255,.08); color: var(--header-ink); }
+  .langsw button.active { background: #d92a17; color: #fff; }
+  .icon-btn {
+    appearance: none; border: 1px solid rgba(255,255,255,.18);
+    background: transparent; color: var(--header-ink);
+    width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+    display: grid; place-items: center; flex: none;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.1); }
+  .menu-btn { display: none; }
+
+  /* ---- Shell ---- */
+  .shell {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 250px minmax(0,1fr) 210px;
+    gap: 0;
+    align-items: start;
+  }
+
+  /* ---- Sidebar ---- */
+  nav.side {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 60px);
+    align-self: start;
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+    padding: 26px 8px 40px 20px;
+  }
+  .side .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .9px; color: var(--faint); font-weight: 600; margin: 20px 10px 7px; }
+  .side .grp:first-child { margin-top: 0; }
+  .side a {
+    display: block; color: var(--muted); font-size: 13.5px; font-weight: 500;
+    padding: 5px 10px; border-radius: 7px; border-left: 2px solid transparent;
+  }
+  .side a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+  .side a.active { color: var(--lava-ink); background: color-mix(in oklab, var(--lava) 10%, transparent); border-left-color: var(--lava); font-weight: 600; }
+
+  /* ---- Content ---- */
+  main {
+    min-width: 0;
+    padding: 30px clamp(20px, 4vw, 52px) 80px;
+  }
+  h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.12; letter-spacing: -.6px; margin: 6px 0 14px; text-wrap: balance; }
+  h2 { font-size: 23px; letter-spacing: -.3px; margin: 46px 0 6px; padding-top: 8px; text-wrap: balance; scroll-margin-top: 80px; }
+  h2 .anchor, h3 .anchor { color: var(--faint); opacity: 0; margin-left: 8px; font-weight: 400; }
+  h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+  h3 { font-size: 17px; margin: 30px 0 4px; letter-spacing: -.2px; scroll-margin-top: 80px; }
+  p { margin: 12px 0; max-width: 72ch; }
+  main ul, main ol { max-width: 72ch; padding-left: 22px; }
+  main li { margin: 5px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 40px 0; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 68ch; }
+  .hero .lead { color: var(--ink); margin: 0; }
+  .hero .sub { font-size: 15px; color: var(--muted); max-width: 68ch; margin: 10px 0 0; }
+  .next { color: var(--muted); font-size: 14.5px; }
+  strong { font-weight: 600; }
+
+  .divider-sub { color: var(--faint); font-size: 13px; font-weight: 500; }
+
+  /* inline code */
+  p code, li code, td code, .adm code { background: var(--code-bg); color: var(--code-ink); padding: 1.5px 6px; border-radius: 5px; font-size: 12.7px; }
+
+  /* code block */
+  pre {
+    background: var(--code-bg); color: var(--code-ink);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; overflow-x: auto; font-size: 12.8px; line-height: 1.7;
+    margin: 16px 0;
+  }
+  pre .c { color: var(--faint); }
+  pre .k { color: var(--lava-ink); font-weight: 500; }
+
+  /* admonitions */
+  .adm { --adm: var(--accent); border: 1px solid color-mix(in oklab, var(--adm) 30%, var(--border)); background: color-mix(in oklab, var(--adm) 6%, var(--surface)); border-radius: var(--radius); padding: 13px 18px 14px; margin: 20px 0; }
+  .adm .t { font-weight: 600; font-size: 12.5px; letter-spacing: .3px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: color-mix(in srgb, var(--adm) 62%, var(--ink)); }
+  .adm .t::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--adm); flex: none; }
+  .adm p { margin: 4px 0 0; font-size: 14px; }
+  .adm.note { --adm: var(--note); }
+  .adm.tip { --adm: var(--good); }
+  .adm.warn { --adm: var(--warn); }
+  .adm.na { --adm: var(--crit); }
+
+  /* cards */
+  .grid { display: grid; gap: 14px; margin: 20px 0; }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow); }
+  .card h3 { margin: 0 0 3px; letter-spacing: 0; scroll-margin-top: 0; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); max-width: none; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+  .wt { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); padding: 1px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+
+  /* table */
+  .tw { overflow-x: auto; margin: 18px 0; border: 1px solid var(--border); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:hover td { background: var(--surface-2); }
+
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; letter-spacing: .3px; }
+  .pill.new { background: color-mix(in oklab, var(--lava) 15%, transparent); color: var(--lava-ink); border: 1px solid color-mix(in oklab, var(--lava) 35%, transparent); }
+
+  /* maturity ladder */
+  .ladder { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+  .rung { flex: 1 1 130px; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; background: var(--surface); }
+  .rung .lvl { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12px; color: #0b1214; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; }
+  .rung .lvl.crit { color: #fff; }
+  :root[data-theme="dark"] .rung .lvl.crit { color: #0b1214; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rung .lvl.crit { color: #0b1214; } }
+  .rung b { display: block; font-size: 13.5px; margin: 7px 0 2px; }
+  .rung small { color: var(--muted); font-size: 12px; }
+
+  /* product screenshot */
+  .shot { margin: 26px 0 6px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+  .shot img { display: block; width: 100%; height: auto; background: #0b1214; }
+  .shot figcaption { padding: 11px 16px 12px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); }
+
+  /* hero band */
+  .hero {
+    background:
+      radial-gradient(1100px 320px at 88% -30%, color-mix(in oklab, var(--lava) 16%, transparent), transparent 70%),
+      var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px clamp(18px,3vw,30px);
+    margin: 4px 0 8px;
+    box-shadow: var(--shadow);
+  }
+  .kpis { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 18px; }
+  .kpi b { display: block; font-size: 24px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+
+  /* right TOC */
+  aside.toc {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 60px);
+    align-self: start;
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+    padding: 30px 18px 40px 8px;
+    font-size: 12.7px;
+  }
+  aside.toc .t { text-transform: uppercase; letter-spacing: .8px; font-size: 11px; color: var(--faint); font-weight: 600; margin-bottom: 8px; }
+  aside.toc a { display: block; color: var(--muted); padding: 3px 8px; border-left: 2px solid var(--border); }
+  aside.toc a:hover { color: var(--ink); text-decoration: none; }
+  aside.toc a.active { color: var(--lava-ink); border-left-color: var(--lava); font-weight: 600; }
+
+  footer { border-top: 1px solid var(--border); background: var(--surface); }
+  .foot-inner { max-width: var(--maxw); margin: 0 auto; padding: 22px 24px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+
+  .scrim { display: none; }
+
+  @media (max-width: 1080px) {
+    .shell { grid-template-columns: 250px minmax(0,1fr); }
+    aside.toc { display: none; }
+  }
+  @media (max-width: 820px) {
+    .menu-btn { display: grid; }
+    .shell { grid-template-columns: 1fr; }
+    nav.side {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 60;
+      width: 270px; max-height: none; height: 100%;
+      transform: translateX(-100%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s;
+      box-shadow: 0 0 40px rgba(0,0,0,.3);
+      background: var(--sidebar-bg); border-right: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    body.nav-open nav.side { transform: translateX(0); visibility: visible; transition: transform .22s ease; }
+    body.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.45); }
+    .cols-3 { grid-template-columns: 1fr; }
+    .cols-2 { grid-template-columns: 1fr; }
+    .top-tag { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .skip { position: absolute; left: 12px; top: -48px; z-index: 100; background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+  .skip:focus { top: 10px; }
+  :focus-visible { outline: 2px solid var(--lava); outline-offset: 2px; border-radius: 4px; }
+  @media print {
+    header.top, nav.side, aside.toc, .scrim, .skip, .anchor, .menu-btn { display: none !important; }
+    .shell { display: block; max-width: none; }
+    main { padding: 0; }
+    body { background: #fff; color: #000; font-size: 11pt; }
+    .hero, .card, .adm, .rung, figure { box-shadow: none !important; break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #444; word-break: break-all; }
+  }
+</style>
+
+<a class="skip" href="#content" data-i18n="skip">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-controls="sideNav" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 10.5 10.5 8.5 15.5 13.5 13.5" fill="#fff" stroke="none"/></svg>
+      </span>
+      <span style="display:flex;flex-direction:column;line-height:1.1">
+        <b>Lakehouse Compass</b>
+        <span data-i18n="brand.tag">the Databricks platform doctor</span>
+      </span>
+    </div>
+    <div class="top-spacer"></div>
+    <span class="top-tag" data-i18n="top.tag">Platform diagnostic &amp; observability</span>
+    <div class="langsw" role="group" aria-label="Language">
+      <button data-lang="en">EN</button>
+      <button data-lang="pt">PT-BR</button>
+      <button data-lang="es">ES</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle color theme">
+      <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="scrim" id="scrim"></div>
+  <nav class="side" id="sideNav">
+    <div class="grp" data-i18n="nav.grp.start">Get started</div>
+    <a href="#overview" data-i18n="nav.overview">What is Compass</a>
+    <a href="#how" data-i18n="nav.how">How it works</a>
+    <div class="grp" data-i18n="nav.grp.diagnose">Diagnose</div>
+    <a href="#domains" data-i18n="nav.domains">The domains</a>
+    <a href="#finops" data-i18n="nav.finops">FinOps &amp; observability</a>
+    <a href="#ai-estate" data-i18n="nav.aiestate">AI Estate &amp; AI Gateway</a>
+    <a href="#performance" data-i18n="nav.performance">Compute inventory</a>
+    <a href="#genie" data-i18n="nav.genie">Genie &amp; cost</a>
+    <a href="#waf" data-i18n="nav.waf">Well-Architected</a>
+    <a href="#genie-readiness" data-i18n="nav.genieready">Genie Readiness</a>
+    <div class="grp" data-i18n="nav.grp.act">Act</div>
+    <a href="#findings" data-i18n="nav.findings">Findings &amp; how-to</a>
+    <a href="#agent" data-i18n="nav.agent">Compass Agent</a>
+    <a href="#reports" data-i18n="nav.reports">Reports &amp; history</a>
+    <div class="grp" data-i18n="nav.grp.operate">Operate</div>
+    <a href="#principles" data-i18n="nav.principles">Design principles</a>
+  </nav>
+
+  <main id="content" tabindex="-1">
+    <h1>Lakehouse Compass</h1>
+    <div class="hero">
+      <p class="lead" data-i18n="hero.lead">A read-only <strong>check-up for your Databricks platform</strong>: per workspace, it shows what is healthy, where cost and usage go, and what to fix first — and it never changes anything.</p>
+      <p class="sub" data-i18n="hero.sub">Compass reads System Tables and platform APIs, scores your estate against the Databricks Well-Architected Framework (WAF), and ranks findings with remediation steps. Where a source can't be read, the screen says <em>NOT AVAILABLE</em> instead of guessing.</p>
+      <div class="kpis">
+        <div class="kpi"><b>11</b><span data-i18n="hero.kpi1">diagnostic domains</span></div>
+        <div class="kpi"><b>7</b><span data-i18n="hero.kpi2">WAF pillars scored</span></div>
+        <div class="kpi"><b>3</b><span data-i18n="hero.kpi3">UI languages (EN · PT · ES)</span></div>
+        <div class="kpi"><b>0</b><span data-i18n="hero.kpi4">changes executed — advisory only</span></div>
+      </div>
+    </div>
+
+    <figure class="shot">
+      <img src="compass-home.png" width="1600" height="1188" decoding="async" alt="Lakehouse Compass — Overview" />
+      <figcaption data-i18n="figure.caption">The Compass Overview — health score, per-domain scores, cost and AI-Gateway-governed KPIs, with the language switcher and on-demand scan.</figcaption>
+    </figure>
+
+    <h2 id="overview"><span data-i18n="overview.h">What is Compass</span> <a class="anchor" href="#overview">#</a></h2>
+    <p data-i18n="overview.p1">Lakehouse Compass is a diagnostic and observability app that runs entirely on the Databricks platform. It answers one question for a workspace administrator — <em>“Is my workspace healthy, governed and cost-efficient, and where do I fix it first?”</em> — without needing deep platform expertise.</p>
+    <p data-i18n="overview.p2">It never changes anything. Every collector is read-only; the Agent <strong>proposes</strong> changes for a human with <code>CAN MANAGE</code> to approve, and execution happens outside Compass. Where a data source is missing or a grant is absent, the screen states exactly that instead of inventing a number. It runs in <strong>any workspace</strong> — the catalog is resolved per workspace, so onboarding a new one needs no code change.</p>
+
+    <div class="adm tip">
+      <div class="t" data-i18n="overview.tip.t">Multi-language, admin-first</div>
+      <p data-i18n="overview.tip.p">The whole UI is available in <strong>English, Português-BR and Español</strong>, and every finding offers an AI-generated, step-by-step “how to apply” — so an administrator who doesn't know the platform in depth can still act with confidence.</p>
+    </div>
+
+    <h2 id="how"><span data-i18n="how.h">How it works</span> <a class="anchor" href="#how">#</a></h2>
+    <p data-i18n="how.p">Three moving parts, decoupled by Delta storage:</p>
+    <div class="grid cols-3">
+      <div class="card"><h3><span class="dot" style="background:var(--lava)"></span><span data-i18n="how.c1.h">Scan</span></h3><p data-i18n="how.c1.p">A serverless job runs the collectors read-only against System Tables and platform APIs, per workspace, and appends results to Delta. Trigger it on demand from the app, or on a schedule.</p></div>
+      <div class="card"><h3><span class="dot" style="background:var(--note)"></span><span data-i18n="how.c2.h">Store</span></h3><p data-i18n="how.c2.p">Findings, scores, cost, usage, governance and readiness land in the Compass schema (<code>&lt;catalog&gt;.lakehouse_compass.*</code>), keyed by scan and workspace — history accrues over time.</p></div>
+      <div class="card"><h3><span class="dot" style="background:var(--good)"></span><span data-i18n="how.c3.h">App</span></h3><p data-i18n="how.c3.p">A React app reads the latest scan for the selected workspace, with a demo fallback so every screen always renders. Language and workspace are switchable in the top bar.</p></div>
+    </div>
+    <div class="adm note">
+      <div class="t" data-i18n="how.note.t">Honest availability</div>
+      <p data-i18n="how.note.p">A collector that can't read its source resolves that capability to <strong>NOT_AVAILABLE</strong> and yields no findings — never a fabricated score. Coverage (the share of usable sources) is shown next to every health score, so a high number backed by thin checking is never mistaken for proven health.</p>
+    </div>
+
+    <h2 id="domains"><span data-i18n="domains.h">The domains</span> <a class="anchor" href="#domains">#</a></h2>
+    <p data-i18n="domains.p">Compass covers 11 domains. Nine are scored: the overall health score is their weighted average (weights sum to 100), and each starts at 100 and loses points for the severity of its open findings. Compliance and Maintenance work on the same findings but carry no weight.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th data-i18n="domains.th1">Domain</th><th data-i18n="domains.th2">What it delivers</th><th class="num" data-i18n="domains.th3">Weight</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Security</strong></td><td data-i18n="domains.security">Posture and open findings by severity — over-privileged principals, broad grants, PAT vs OAuth.</td><td class="num">25</td></tr>
+          <tr><td><strong>FinOps</strong></td><td data-i18n="domains.finops">Cost observability: spend over time, by product/identity/owner, unattributed drill.</td><td class="num">20</td></tr>
+          <tr><td><strong>AI Estate</strong></td><td data-i18n="domains.aiestate">Per-endpoint AI Gateway governance matrix + who's using each endpoint.</td><td class="num">12</td></tr>
+          <tr><td><strong>Governance</strong></td><td data-i18n="domains.governance">Semantic readiness and metadata/description coverage on the governed catalog.</td><td class="num">12</td></tr>
+          <tr><td><strong>Performance</strong></td><td data-i18n="domains.performance">Compute inventory (warehouses + clusters), config health, cost and query latency.</td><td class="num">10</td></tr>
+          <tr><td><strong>Usage</strong></td><td data-i18n="domains.usage">Active users, adoption and usage patterns over the week.</td><td class="num">8</td></tr>
+          <tr><td><strong>Genie</strong></td><td data-i18n="domains.genie">Agent inventory + a Genie cost &amp; consumption view (surface split, free-vs-billed).</td><td class="num">6</td></tr>
+          <tr><td><strong>Lakebase</strong></td><td data-i18n="domains.lakebase">Instance posture, native-login, roles, row-level security.</td><td class="num">4</td></tr>
+          <tr><td><strong>Reliability</strong></td><td data-i18n="domains.reliability">Job run failure rate.</td><td class="num">3</td></tr>
+          <tr><td><strong>Compliance</strong></td><td data-i18n="domains.compliance">Advisory mapping of findings to control frameworks — a mapping, not a certification claim.</td><td class="num">—</td></tr>
+          <tr><td><strong>Maintenance</strong></td><td data-i18n="domains.maintenance">Recurring hygiene tasks generated from rules and scan freshness.</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="finops"><span data-i18n="finops.h">FinOps &amp; cost observability</span> <a class="anchor" href="#finops">#</a></h2>
+    <p data-i18n="finops.p">Everything billed, made legible for an administrator: <strong>what</strong> is costing, <strong>how much</strong>, <strong>when</strong> and <strong>how</strong> it's used — all from <code>system.billing.usage</code>.</p>
+    <ul>
+      <li data-i18n="finops.l1"><strong>Cost over time</strong> — an evolutionary chart with a period filter (30d / 90d / 6M / 12M or a specific month) and monthly/daily granularity.</li>
+      <li data-i18n="finops.l2"><strong>Breakdown &amp; drill</strong> — a cost treemap by product; click through to resource, identity, effective owner and tags.</li>
+      <li data-i18n="finops.l3"><strong>Unattributed drill</strong> — spend with no run-as identity (warehouses, apps, serverless jobs) is resolved to an effective owner, so “unattributed” is explained, not hidden.</li>
+      <li data-i18n="finops.l4"><strong>Who is using it</strong> — top consumers ranked by cost and DBUs, with plain-language explanations of each metric.</li>
+    </ul>
+
+    <h2 id="ai-estate"><span data-i18n="aie.h">AI Estate &amp; AI Gateway governance</span> <a class="anchor" href="#ai-estate">#</a></h2>
+    <p data-i18n="aie.p">For every model-serving endpoint, Compass shows a <strong>per-endpoint AI Gateway governance matrix</strong> and how it's actually being used.</p>
+    <ul>
+      <li data-i18n="aie.l1"><strong>Governance matrix</strong> — usage tracking, payload logging, rate limits and guardrails per endpoint, rolled up to a <em>Governed / Partial / Not governed</em> badge and a workspace-wide “% governed”.</li>
+      <li data-i18n="aie.l2"><strong>Usage &amp; who's using it</strong> — requests, distinct requesters, tokens and error rate from <code>system.serving.endpoint_usage</code>.</li>
+      <li data-i18n="aie.l3"><strong>Drill</strong> — click an endpoint to see its full config plus the top requesters driving it.</li>
+    </ul>
+
+    <h2 id="performance"><span data-i18n="perf.h">Performance &amp; compute inventory</span> <a class="anchor" href="#performance">#</a></h2>
+    <p data-i18n="perf.p">Beyond query latency, Compass inventories the compute that bills: <strong>SQL warehouses and interactive clusters</strong>, each with its configuration health (auto-stop, serverless, DBR version, auto-termination), 30-day cost, utilization and query volume — so idle or mis-configured compute is easy to spot.</p>
+
+    <h2 id="genie"><span data-i18n="genie.h">Genie &amp; Genie cost</span> <a class="anchor" href="#genie">#</a></h2>
+    <p data-i18n="genie.p">The Genie screen inventories Genie Agents and adds a <strong>cost &amp; consumption</strong> view: the split between Genie Code and Genie Agents surfaces, free-vs-billed usage per user against the monthly free allowance, and cost/DBUs over time.</p>
+
+    <h2 id="waf"><span data-i18n="waf.h">Well-Architected assessment</span> <a class="anchor" href="#waf">#</a></h2>
+    <p data-i18n="waf.p">Every rule maps to one or more pillars of the <strong>Databricks Well-Architected Framework</strong>. A control catalogue is scored per pillar as <em>pass / gap / needs-validation</em>, with a confidence band so a high score backed by few automated checks isn't over-read.</p>
+    <div class="grid cols-3">
+      <div class="card"><h3 data-i18n="waf.p1">Operational Excellence</h3></div>
+      <div class="card"><h3 data-i18n="waf.p2">Security, Privacy &amp; Compliance</h3></div>
+      <div class="card"><h3 data-i18n="waf.p3">Reliability</h3></div>
+      <div class="card"><h3 data-i18n="waf.p4">Performance Efficiency</h3></div>
+      <div class="card"><h3 data-i18n="waf.p5">Cost Optimization</h3></div>
+      <div class="card"><h3 data-i18n="waf.p6">Data &amp; AI Governance</h3></div>
+      <div class="card"><h3 data-i18n="waf.p7">Interoperability &amp; Usability</h3></div>
+    </div>
+
+    <h2 id="genie-readiness"><span data-i18n="gr.h">Genie Readiness</span> <a class="anchor" href="#genie-readiness">#</a></h2>
+    <p data-i18n="gr.p1">A <strong>0–100 readiness score</strong> across seven weighted pillars — the Unity Catalog (UC) business-semantics foundation that feeds a learned Genie Ontology — each with a 0–4 maturity level, signals, gaps and gap-driven guidance.</p>
+    <p data-i18n="gr.p2">Scores are deterministic functions of read-only technical signals (no self-assessment), so repeated scans of the same workspace are directly comparable.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th data-i18n="gr.th1">Pillar</th><th data-i18n="gr.th2">Signal source</th><th class="num" data-i18n="gr.th3">Weight</th></tr></thead>
+        <tbody>
+          <tr><td><strong data-i18n="gr.r1">Metadata Richness</strong></td><td data-i18n="gr.r1d">Table &amp; column comment coverage, governed tags</td><td class="num">22</td></tr>
+          <tr><td><strong data-i18n="gr.r2">Metrics</strong></td><td data-i18n="gr.r2d">UC metric views &amp; their descriptions</td><td class="num">20</td></tr>
+          <tr><td><strong>Genie Agents</strong></td><td data-i18n="gr.r3d">Agents &amp; 30-day activity</td><td class="num">16</td></tr>
+          <tr><td><strong data-i18n="gr.r4">Unity Catalog Foundation</strong></td><td data-i18n="gr.r4d">Catalogs, schemas, table footprint</td><td class="num">15</td></tr>
+          <tr><td><strong data-i18n="gr.r5">Relationships &amp; Modeling</strong></td><td data-i18n="gr.r5d">PK/FK constraints &amp; a curated gold layer</td><td class="num">12</td></tr>
+          <tr><td><strong data-i18n="gr.r6">Domains &amp; Stewardship</strong></td><td data-i18n="gr.r6d">Domain / steward tags, certified assets</td><td class="num">10</td></tr>
+          <tr><td><strong data-i18n="gr.r7">Adoption &amp; Activity</strong></td><td data-i18n="gr.r7d">Active users &amp; query volume (30d)</td><td class="num">5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ladder">
+      <div class="rung"><span class="lvl" style="background:#8a969b">0</span><b data-i18n="gr.m0">Absent</b><small data-i18n="gr.m0d">not present</small></div>
+      <div class="rung"><span class="lvl crit" style="background:var(--crit)">1</span><b data-i18n="gr.m1">Initial</b><small data-i18n="gr.m1d">ad hoc / uncurated</small></div>
+      <div class="rung"><span class="lvl" style="background:var(--warn)">2</span><b data-i18n="gr.m2">Developing</b><small data-i18n="gr.m2d">partial, inconsistent</small></div>
+      <div class="rung"><span class="lvl" style="background:#4a9fd8">3</span><b data-i18n="gr.m3">Established</b><small data-i18n="gr.m3d">broad, governed</small></div>
+      <div class="rung"><span class="lvl" style="background:var(--good)">4</span><b data-i18n="gr.m4">Optimized</b><small data-i18n="gr.m4d">comprehensive, certified</small></div>
+    </div>
+
+    <h2 id="findings"><span data-i18n="find.h">Findings &amp; “how to apply”</span> <a class="anchor" href="#findings">#</a></h2>
+    <p data-i18n="find.p">Findings are the atoms of Compass: one evaluated rule against one resource, with evidence, remediation and framework controls — searchable and filterable by domain and severity, written append-only per scan so history is diffable.</p>
+    <div class="adm tip">
+      <div class="t" data-i18n="find.tip.t">How to apply (AI)</div>
+      <p data-i18n="find.tip.p">Every finding has a <strong>“Teach me how to apply”</strong> action: it asks a governed Claude endpoint for concrete, numbered Databricks steps (UI paths, SQL, verification) to apply the fix — the learning-curve reducer for administrators. It's read-only guidance; Compass never executes.</p>
+    </div>
+    <ul>
+      <li data-i18n="find.l1"><strong>Compliance</strong> — advisory mapping of findings to control frameworks (a mapping, not a certification claim).</li>
+      <li data-i18n="find.l2"><strong>Maintenance</strong> — recurring hygiene tasks generated from rules and scan freshness.</li>
+      <li data-i18n="find.l3"><strong>Digest</strong> — a plain-language “what changed and what to fix first”, optionally pushed to a channel.</li>
+    </ul>
+
+    <h2 id="agent"><span data-i18n="agent.h">Compass Agent</span> <a class="anchor" href="#agent">#</a></h2>
+    <p data-i18n="agent.p">A governed, read-only advisor on a serving endpoint. It explains findings, prioritizes them, and <strong>drafts</strong> proposed changes with a rollback and a blast-radius estimate — citing finding and rule ids, respecting the selected workspace, and never executing. A reviewer with <code>CAN MANAGE</code> approves; the change is applied outside Compass.</p>
+
+    <h2 id="reports"><span data-i18n="rep.h">Reports &amp; history</span> <a class="anchor" href="#reports">#</a></h2>
+    <ul>
+      <li data-i18n="rep.l1"><strong>Reports</strong> — a premium PDF per scan, generated on demand and stored in a Unity Catalog Volume, downloadable in-app.</li>
+      <li data-i18n="rep.l2"><strong>History</strong> — an immutable snapshot per scan, so score/coverage trends and finding diffs (new / resolved / still-open) between two scans are first-class.</li>
+      <li data-i18n="rep.l3"><strong>Self-check</strong> — Compass diagnoses its own posture (endpoint governance, least-privilege grants, scan freshness).</li>
+    </ul>
+
+    <h2 id="principles"><span data-i18n="pr.h">Design principles</span> <a class="anchor" href="#principles">#</a></h2>
+    <div class="grid cols-2">
+      <div class="card"><h3 data-i18n="pr.c1.h">Read-only by construction</h3><p data-i18n="pr.c1.p">Collectors only read. The agent proposes; humans dispose. Compass never executes a change.</p></div>
+      <div class="card"><h3 data-i18n="pr.c2.h">Honest, never fabricated</h3><p data-i18n="pr.c2.p">A missing source is NOT_AVAILABLE with the exact grant needed — not a confident zero.</p></div>
+      <div class="card"><h3 data-i18n="pr.c3.h">Runs in any workspace</h3><p data-i18n="pr.c3.p">Every row is workspace-scoped and append-only; the catalog resolves per workspace, so onboarding a new one needs no code change.</p></div>
+      <div class="card"><h3 data-i18n="pr.c4.h">Built to lower the learning curve</h3><p data-i18n="pr.c4.p">Multi-language UI, plain-language explanations and AI “how to apply” on every finding — so an admin doesn't need deep platform expertise.</p></div>
+    </div>
+
+    <p class="next" data-i18n="next.p">Want to run it in your own workspace? See the <a href="https://github.com/mousastech/lakehouse-compass-minsur/blob/main/docs/DEPLOYMENT.md">deployment guide</a> or ask your Databricks account team for a walkthrough.</p>
+
+    <hr>
+    <p class="divider-sub" data-i18n="foot.note">Lakehouse Compass · read-only diagnostic · the agent proposes, humans dispose. This page explains the app; it is not an official Databricks product page.</p>
+  </main>
+
+  <aside class="toc">
+    <div class="t" data-i18n="toc.t">On this page</div>
+    <div id="tocLinks"></div>
+  </aside>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <span data-i18n="foot.left">Lakehouse Compass — the Databricks platform doctor</span>
+    <span data-i18n="foot.right">Diagnose · Govern · Act</span>
+  </div>
+</footer>
+
+<script>
+  // ---- i18n dictionary (HTML values; product/technical terms kept as-is) ----
+  var I18N = {
+    en: {
+      "figure.caption": "The Compass Overview — health score, per-domain scores, cost and AI-Gateway-governed KPIs, with the language switcher and on-demand scan.",
+      "brand.tag": "the Databricks platform doctor",
+      "top.tag": "Platform diagnostic &amp; observability",
+      "nav.grp.start": "Get started", "nav.overview": "What is Compass", "nav.how": "How it works",
+      "nav.grp.diagnose": "Diagnose", "nav.domains": "The domains", "nav.finops": "FinOps &amp; observability",
+      "nav.aiestate": "AI Estate &amp; AI Gateway", "nav.performance": "Compute inventory", "nav.genie": "Genie &amp; cost",
+      "nav.waf": "Well-Architected", "nav.genieready": "Genie Readiness",
+      "nav.grp.act": "Act", "nav.findings": "Findings &amp; how-to", "nav.agent": "Compass Agent", "nav.reports": "Reports &amp; history",
+      "nav.grp.operate": "Operate", "nav.principles": "Design principles",
+      "hero.lead": "A read-only <strong>check-up for your Databricks platform</strong>: per workspace, it shows what is healthy, where cost and usage go, and what to fix first — and it never changes anything.",
+      "hero.sub": "Compass reads System Tables and platform APIs, scores your estate against the Databricks Well-Architected Framework (WAF), and ranks findings with remediation steps. Where a source can't be read, the screen says <em>NOT AVAILABLE</em> instead of guessing.",
+      "hero.kpi1": "diagnostic domains", "hero.kpi2": "WAF pillars scored", "hero.kpi3": "UI languages (EN · PT · ES)", "hero.kpi4": "changes executed — advisory only",
+      "overview.h": "What is Compass",
+      "overview.p1": "Lakehouse Compass is a diagnostic and observability app that runs entirely on the Databricks platform. It answers one question for a workspace administrator — <em>“Is my workspace healthy, governed and cost-efficient, and where do I fix it first?”</em> — without needing deep platform expertise.",
+      "overview.p2": "It never changes anything. Every collector is read-only; the Agent <strong>proposes</strong> changes for a human with <code>CAN MANAGE</code> to approve, and execution happens outside Compass. Where a data source is missing or a grant is absent, the screen states exactly that instead of inventing a number. It runs in <strong>any workspace</strong> — the catalog is resolved per workspace, so onboarding a new one needs no code change.",
+      "overview.tip.t": "Multi-language, admin-first",
+      "overview.tip.p": "The whole UI is available in <strong>English, Português-BR and Español</strong>, and every finding offers an AI-generated, step-by-step “how to apply” — so an administrator who doesn't know the platform in depth can still act with confidence.",
+      "how.h": "How it works", "how.p": "Three moving parts, decoupled by Delta storage:",
+      "how.c1.h": "Scan", "how.c1.p": "A serverless job runs the collectors read-only against System Tables and platform APIs, per workspace, and appends results to Delta. Trigger it on demand from the app, or on a schedule.",
+      "how.c2.h": "Store", "how.c2.p": "Findings, scores, cost, usage, governance and readiness land in the Compass schema (<code>&lt;catalog&gt;.lakehouse_compass.*</code>), keyed by scan and workspace — history accrues over time.",
+      "how.c3.h": "App", "how.c3.p": "A React app reads the latest scan for the selected workspace, with a demo fallback so every screen always renders. Language and workspace are switchable in the top bar.",
+      "how.note.t": "Honest availability",
+      "how.note.p": "A collector that can't read its source resolves that capability to <strong>NOT_AVAILABLE</strong> and yields no findings — never a fabricated score. Coverage (the share of usable sources) is shown next to every health score, so a high number backed by thin checking is never mistaken for proven health.",
+      "domains.h": "The domains",
+      "domains.p": "Compass covers 11 domains. Nine are scored: the overall health score is their weighted average (weights sum to 100), and each starts at 100 and loses points for the severity of its open findings. Compliance and Maintenance work on the same findings but carry no weight.",
+      "domains.th1": "Domain", "domains.th2": "What it delivers", "domains.th3": "Weight",
+            "domains.security": "Posture and open findings by severity — over-privileged principals, broad grants, PAT vs OAuth.",
+      "domains.finops": "Cost observability: spend over time, by product/identity/owner, unattributed drill.",
+      "domains.aiestate": "Per-endpoint AI Gateway governance matrix + who's using each endpoint.",
+      "domains.governance": "Semantic readiness and metadata/description coverage on the governed catalog.",
+      "domains.performance": "Compute inventory (warehouses + clusters), config health, cost and query latency.",
+      "domains.usage": "Active users, adoption and usage patterns over the week.",
+      "domains.genie": "Agent inventory + a Genie cost &amp; consumption view (surface split, free-vs-billed).",
+      "domains.lakebase": "Instance posture, native-login, roles, row-level security.",
+      "domains.reliability": "Job run failure rate.",
+      "domains.compliance": "Advisory mapping of findings to control frameworks — a mapping, not a certification claim.",
+      "domains.maintenance": "Recurring hygiene tasks generated from rules and scan freshness.",
+      "finops.h": "FinOps &amp; cost observability",
+      "finops.p": "Everything billed, made legible for an administrator: <strong>what</strong> is costing, <strong>how much</strong>, <strong>when</strong> and <strong>how</strong> it's used — all from <code>system.billing.usage</code>.",
+      "finops.l1": "<strong>Cost over time</strong> — an evolutionary chart with a period filter (30d / 90d / 6M / 12M or a specific month) and monthly/daily granularity.",
+      "finops.l2": "<strong>Breakdown &amp; drill</strong> — a cost treemap by product; click through to resource, identity, effective owner and tags.",
+      "finops.l3": "<strong>Unattributed drill</strong> — spend with no run-as identity (warehouses, apps, serverless jobs) is resolved to an effective owner, so “unattributed” is explained, not hidden.",
+      "finops.l4": "<strong>Who is using it</strong> — top consumers ranked by cost and DBUs, with plain-language explanations of each metric.",
+      "aie.h": "AI Estate &amp; AI Gateway governance",
+      "aie.p": "For every model-serving endpoint, Compass shows a <strong>per-endpoint AI Gateway governance matrix</strong> and how it's actually being used.",
+      "aie.l1": "<strong>Governance matrix</strong> — usage tracking, payload logging, rate limits and guardrails per endpoint, rolled up to a <em>Governed / Partial / Not governed</em> badge and a workspace-wide “% governed”.",
+      "aie.l2": "<strong>Usage &amp; who's using it</strong> — requests, distinct requesters, tokens and error rate from <code>system.serving.endpoint_usage</code>.",
+      "aie.l3": "<strong>Drill</strong> — click an endpoint to see its full config plus the top requesters driving it.",
+      "perf.h": "Performance &amp; compute inventory",
+      "perf.p": "Beyond query latency, Compass inventories the compute that bills: <strong>SQL warehouses and interactive clusters</strong>, each with its configuration health (auto-stop, serverless, DBR version, auto-termination), 30-day cost, utilization and query volume — so idle or mis-configured compute is easy to spot.",
+      "genie.h": "Genie &amp; Genie cost",
+      "genie.p": "The Genie screen inventories Genie Agents and adds a <strong>cost &amp; consumption</strong> view: the split between Genie Code and Genie Agents surfaces, free-vs-billed usage per user against the monthly free allowance, and cost/DBUs over time.",
+      "waf.h": "Well-Architected assessment",
+      "waf.p": "Every rule maps to one or more pillars of the <strong>Databricks Well-Architected Framework</strong>. A control catalogue is scored per pillar as <em>pass / gap / needs-validation</em>, with a confidence band so a high score backed by few automated checks isn't over-read.",
+      "waf.p1": "Operational Excellence", "waf.p2": "Security, Privacy &amp; Compliance", "waf.p3": "Reliability", "waf.p4": "Performance Efficiency", "waf.p5": "Cost Optimization", "waf.p6": "Data &amp; AI Governance", "waf.p7": "Interoperability &amp; Usability",
+      "gr.h": "Genie Readiness",
+      "gr.p1": "A <strong>0–100 readiness score</strong> across seven weighted pillars — the Unity Catalog (UC) business-semantics foundation that feeds a learned Genie Ontology — each with a 0–4 maturity level, signals, gaps and gap-driven guidance.",
+      "gr.p2": "Scores are deterministic functions of read-only technical signals (no self-assessment), so repeated scans of the same workspace are directly comparable.",
+      "gr.th1": "Pillar", "gr.th2": "Signal source", "gr.th3": "Weight",
+      "gr.r1": "Metadata Richness", "gr.r1d": "Table &amp; column comment coverage, governed tags",
+      "gr.r2": "Metrics", "gr.r2d": "UC metric views &amp; their descriptions",
+      "gr.r3d": "Agents &amp; 30-day activity",
+      "gr.r4": "Unity Catalog Foundation", "gr.r4d": "Catalogs, schemas, table footprint",
+      "gr.r5": "Relationships &amp; Modeling", "gr.r5d": "PK/FK constraints &amp; a curated gold layer",
+      "gr.r6": "Domains &amp; Stewardship", "gr.r6d": "Domain / steward tags, certified assets",
+      "gr.r7": "Adoption &amp; Activity", "gr.r7d": "Active users &amp; query volume (30d)",
+      "gr.m0": "Absent", "gr.m0d": "not present", "gr.m1": "Initial", "gr.m1d": "ad hoc / uncurated",
+      "gr.m2": "Developing", "gr.m2d": "partial, inconsistent", "gr.m3": "Established", "gr.m3d": "broad, governed",
+      "gr.m4": "Optimized", "gr.m4d": "comprehensive, certified",
+      "find.h": "Findings &amp; “how to apply”",
+      "find.p": "Findings are the atoms of Compass: one evaluated rule against one resource, with evidence, remediation and framework controls — searchable and filterable by domain and severity, written append-only per scan so history is diffable.",
+      "find.tip.t": "How to apply (AI)",
+      "find.tip.p": "Every finding has a <strong>“Teach me how to apply”</strong> action: it asks a governed Claude endpoint for concrete, numbered Databricks steps (UI paths, SQL, verification) to apply the fix — the learning-curve reducer for administrators. It's read-only guidance; Compass never executes.",
+      "find.l1": "<strong>Compliance</strong> — advisory mapping of findings to control frameworks (a mapping, not a certification claim).",
+      "find.l2": "<strong>Maintenance</strong> — recurring hygiene tasks generated from rules and scan freshness.",
+      "find.l3": "<strong>Digest</strong> — a plain-language “what changed and what to fix first”, optionally pushed to a channel.",
+      "agent.h": "Compass Agent",
+      "agent.p": "A governed, read-only advisor on a serving endpoint. It explains findings, prioritizes them, and <strong>drafts</strong> proposed changes with a rollback and a blast-radius estimate — citing finding and rule ids, respecting the selected workspace, and never executing. A reviewer with <code>CAN MANAGE</code> approves; the change is applied outside Compass.",
+      "rep.h": "Reports &amp; history",
+      "rep.l1": "<strong>Reports</strong> — a premium PDF per scan, generated on demand and stored in a Unity Catalog Volume, downloadable in-app.",
+      "rep.l2": "<strong>History</strong> — an immutable snapshot per scan, so score/coverage trends and finding diffs (new / resolved / still-open) between two scans are first-class.",
+      "rep.l3": "<strong>Self-check</strong> — Compass diagnoses its own posture (endpoint governance, least-privilege grants, scan freshness).",
+      "pr.h": "Design principles",
+      "pr.c1.h": "Read-only by construction", "pr.c1.p": "Collectors only read. The agent proposes; humans dispose. Compass never executes a change.",
+      "pr.c2.h": "Honest, never fabricated", "pr.c2.p": "A missing source is NOT_AVAILABLE with the exact grant needed — not a confident zero.",
+      "pr.c3.h": "Runs in any workspace", "pr.c3.p": "Every row is workspace-scoped and append-only; the catalog resolves per workspace, so onboarding a new one needs no code change.",
+      "pr.c4.h": "Built to lower the learning curve", "pr.c4.p": "Multi-language UI, plain-language explanations and AI “how to apply” on every finding — so an admin doesn't need deep platform expertise.",
+      "next.p": "Want to run it in your own workspace? See the <a href=\"https://github.com/mousastech/lakehouse-compass-minsur/blob/main/docs/DEPLOYMENT.md\">deployment guide</a> or ask your Databricks account team for a walkthrough.",
+      "foot.note": "Lakehouse Compass · read-only diagnostic · the agent proposes, humans dispose. This page explains the app; it is not an official Databricks product page.",
+      "skip": "Skip to content", "toc.t": "On this page", "foot.left": "Lakehouse Compass — the Databricks platform doctor", "foot.right": "Diagnose · Govern · Act"
+    },
+    pt: {
+      "figure.caption": "A Overview do Compass — health score, notas por domínio, KPIs de custo e de governança do AI Gateway, com o seletor de idioma e o scan sob demanda.",
+      "brand.tag": "o médico da plataforma Databricks",
+      "top.tag": "Diagnóstico &amp; observabilidade de plataforma",
+      "nav.grp.start": "Começar", "nav.overview": "O que é o Compass", "nav.how": "Como funciona",
+      "nav.grp.diagnose": "Diagnosticar", "nav.domains": "Os domínios", "nav.finops": "FinOps &amp; observabilidade",
+      "nav.aiestate": "AI Estate &amp; AI Gateway", "nav.performance": "Inventário de compute", "nav.genie": "Genie &amp; custo",
+      "nav.waf": "Well-Architected", "nav.genieready": "Genie Readiness",
+      "nav.grp.act": "Agir", "nav.findings": "Achados &amp; como aplicar", "nav.agent": "Compass Agent", "nav.reports": "Relatórios &amp; histórico",
+      "nav.grp.operate": "Operar", "nav.principles": "Princípios de design",
+      "hero.lead": "Um <strong>check-up read-only da sua plataforma Databricks</strong>: por workspace, mostra o que está saudável, para onde vão custo e uso e o que corrigir primeiro — e nunca altera nada.",
+      "hero.sub": "O Compass lê System Tables e APIs da plataforma, pontua seu ambiente contra o Databricks Well-Architected Framework (WAF) e ordena os achados com passos de remediação. Onde uma fonte não pode ser lida, a tela mostra <em>NOT AVAILABLE</em> em vez de chutar um número.",
+      "hero.kpi1": "domínios de diagnóstico", "hero.kpi2": "pilares WAF pontuados", "hero.kpi3": "idiomas da UI (EN · PT · ES)", "hero.kpi4": "mudanças executadas — apenas consultivo",
+      "overview.h": "O que é o Compass",
+      "overview.p1": "O Lakehouse Compass é um app de diagnóstico e observabilidade que roda inteiramente na plataforma Databricks. Ele responde a uma pergunta do administrador do workspace — <em>“Meu workspace está saudável, governado e eficiente em custo, e por onde começo a corrigir?”</em> — sem exigir domínio profundo da plataforma.",
+      "overview.p2": "Ele nunca altera nada. Todo collector é read-only; o Agente <strong>propõe</strong> mudanças para um humano com <code>CAN MANAGE</code> aprovar, e a execução acontece fora do Compass. Onde falta uma fonte ou um grant, a tela diz exatamente isso em vez de inventar um número. Ele roda em <strong>qualquer workspace</strong> — o catálogo é resolvido por workspace, então habilitar um novo não exige mudança de código.",
+      "overview.tip.t": "Multi-idioma, feito para o admin",
+      "overview.tip.p": "Toda a UI está disponível em <strong>English, Português-BR e Español</strong>, e cada achado oferece um “como aplicar” passo a passo gerado por IA — para que um administrador que não conhece a plataforma a fundo consiga agir com confiança.",
+      "how.h": "Como funciona", "how.p": "Três partes, desacopladas pelo armazenamento em Delta:",
+      "how.c1.h": "Scan", "how.c1.p": "Um job serverless roda os collectors read-only contra System Tables e APIs de plataforma, por workspace, e adiciona resultados ao Delta. Dispare sob demanda pelo app, ou por agendamento.",
+      "how.c2.h": "Store", "how.c2.p": "Achados, scores, custo, uso, governança e readiness caem no schema do Compass (<code>&lt;catalog&gt;.lakehouse_compass.*</code>), chaveados por scan e workspace — o histórico se acumula.",
+      "how.c3.h": "App", "how.c3.p": "Um app React lê o último scan do workspace selecionado, com fallback demo para toda tela sempre renderizar. Idioma e workspace são alternáveis na barra superior.",
+      "how.note.t": "Disponibilidade honesta",
+      "how.note.p": "Um collector que não consegue ler sua fonte resolve aquela capacidade como <strong>NOT_AVAILABLE</strong> e não gera achados — nunca um score fabricado. A cobertura (a fração de fontes utilizáveis) aparece ao lado de cada score, para que um número alto com pouca verificação não seja confundido com saúde comprovada.",
+      "domains.h": "Os domínios",
+      "domains.p": "O Compass cobre 11 domínios. Nove são pontuados: o score geral é a média ponderada deles (os pesos somam 100), e cada um começa em 100 e perde pontos pela severidade dos seus achados abertos. Compliance e Maintenance trabalham sobre os mesmos achados, mas não têm peso.",
+      "domains.th1": "Domínio", "domains.th2": "O que entrega", "domains.th3": "Peso",
+            "domains.security": "Postura e achados abertos por severidade — principals com excesso de privilégio, grants amplos, PAT vs OAuth.",
+      "domains.finops": "Observabilidade de custo: gasto ao longo do tempo, por produto/identidade/dono, drill do não-atribuído.",
+      "domains.aiestate": "Matriz de governança AI Gateway por endpoint + quem está usando cada endpoint.",
+      "domains.governance": "Semantic readiness e cobertura de metadados/descrições no catálogo governado.",
+      "domains.performance": "Inventário de compute (warehouses + clusters), saúde de config, custo e latência de queries.",
+      "domains.usage": "Usuários ativos, adoção e padrões de uso na semana.",
+      "domains.genie": "Inventário de Agentes + visão de custo &amp; consumo de Genie (split por surface, grátis-vs-faturado).",
+      "domains.lakebase": "Postura das instâncias, native-login, roles, row-level security.",
+      "domains.reliability": "Taxa de falha das execuções de jobs.",
+      "domains.compliance": "Mapeamento consultivo dos achados para frameworks de controle — um mapeamento, não uma certificação.",
+      "domains.maintenance": "Tarefas recorrentes de higiene geradas a partir das regras e da atualidade do scan.",
+      "finops.h": "FinOps &amp; observabilidade de custo",
+      "finops.p": "Tudo que é billado, legível para o administrador: <strong>o quê</strong> custa, <strong>quanto</strong>, <strong>quando</strong> e <strong>como</strong> é usado — tudo de <code>system.billing.usage</code>.",
+      "finops.l1": "<strong>Custo ao longo do tempo</strong> — gráfico evolutivo com filtro de período (30d / 90d / 6M / 12M ou um mês específico) e granularidade mensal/diária.",
+      "finops.l2": "<strong>Breakdown &amp; drill</strong> — treemap de custo por produto; clique para chegar a recurso, identidade, dono efetivo e tags.",
+      "finops.l3": "<strong>Drill do não-atribuído</strong> — gasto sem identidade run-as (warehouses, apps, jobs serverless) é resolvido a um dono efetivo, então “não-atribuído” é explicado, não escondido.",
+      "finops.l4": "<strong>Quem está usando</strong> — maiores consumidores por custo e DBUs, com explicações em linguagem simples de cada métrica.",
+      "aie.h": "AI Estate &amp; governança de AI Gateway",
+      "aie.p": "Para cada endpoint de model serving, o Compass mostra uma <strong>matriz de governança AI Gateway por endpoint</strong> e como ele está de fato sendo usado.",
+      "aie.l1": "<strong>Matriz de governança</strong> — usage tracking, payload logging, rate limits e guardrails por endpoint, agregados a um selo <em>Governado / Parcial / Não governado</em> e a um “% governado” do workspace.",
+      "aie.l2": "<strong>Uso &amp; quem usa</strong> — requisições, requesters distintos, tokens e taxa de erro de <code>system.serving.endpoint_usage</code>.",
+      "aie.l3": "<strong>Drill</strong> — clique num endpoint para ver a config completa e os principais requesters que o dirigem.",
+      "perf.h": "Performance &amp; inventário de compute",
+      "perf.p": "Além da latência de queries, o Compass inventaria o compute que fatura: <strong>SQL warehouses e clusters interativos</strong>, cada um com saúde de configuração (auto-stop, serverless, versão do DBR, auto-termination), custo de 30 dias, utilização e volume de queries — para achar compute ocioso ou mal configurado facilmente.",
+      "genie.h": "Genie &amp; custo de Genie",
+      "genie.p": "A tela Genie inventaria os Genie Agents e adiciona uma visão de <strong>custo &amp; consumo</strong>: o split entre as surfaces Genie Code e Genie Agents, uso grátis-vs-faturado por usuário contra a franquia mensal gratuita, e custo/DBUs ao longo do tempo.",
+      "waf.h": "Avaliação Well-Architected",
+      "waf.p": "Cada regra mapeia para um ou mais pilares do <strong>Databricks Well-Architected Framework</strong>. Um catálogo de controles é pontuado por pilar como <em>pass / gap / requer validação</em>, com uma banda de confiança para que um score alto com poucas checagens automatizadas não seja superestimado.",
+      "waf.p1": "Excelência Operacional", "waf.p2": "Segurança, Privacidade &amp; Conformidade", "waf.p3": "Confiabilidade", "waf.p4": "Eficiência de Performance", "waf.p5": "Otimização de Custo", "waf.p6": "Governança de Dados &amp; IA", "waf.p7": "Interoperabilidade &amp; Usabilidade",
+      "gr.h": "Genie Readiness",
+      "gr.p1": "Um <strong>score de prontidão de 0–100</strong> em sete pilares ponderados — a fundação de semântica de negócio do Unity Catalog (UC) que alimenta uma Genie Ontology aprendida — cada um com um nível de maturidade 0–4, sinais, gaps e orientação guiada por gaps.",
+      "gr.p2": "Os scores são funções determinísticas de sinais técnicos read-only (sem autoavaliação), então scans repetidos do mesmo workspace são diretamente comparáveis.",
+      "gr.th1": "Pilar", "gr.th2": "Fonte do sinal", "gr.th3": "Peso",
+      "gr.r1": "Riqueza de Metadados", "gr.r1d": "Cobertura de comentários de tabela &amp; coluna, tags governadas",
+      "gr.r2": "Métricas", "gr.r2d": "UC metric views &amp; suas descrições",
+      "gr.r3d": "Agentes &amp; atividade de 30 dias",
+      "gr.r4": "Fundação Unity Catalog", "gr.r4d": "Catálogos, schemas, footprint de tabelas",
+      "gr.r5": "Relacionamentos &amp; Modelagem", "gr.r5d": "Constraints PK/FK &amp; uma camada gold curada",
+      "gr.r6": "Domínios &amp; Stewardship", "gr.r6d": "Tags de domínio / steward, ativos certificados",
+      "gr.r7": "Adoção &amp; Atividade", "gr.r7d": "Usuários ativos &amp; volume de queries (30d)",
+      "gr.m0": "Ausente", "gr.m0d": "não presente", "gr.m1": "Inicial", "gr.m1d": "ad hoc / não curado",
+      "gr.m2": "Em desenvolvimento", "gr.m2d": "parcial, inconsistente", "gr.m3": "Estabelecido", "gr.m3d": "amplo, governado",
+      "gr.m4": "Otimizado", "gr.m4d": "abrangente, certificado",
+      "find.h": "Achados &amp; “como aplicar”",
+      "find.p": "Achados são os átomos do Compass: uma regra avaliada contra um recurso, com evidência, remediação e controles de framework — pesquisáveis e filtráveis por domínio e severidade, gravados append-only por scan para o histórico ser comparável.",
+      "find.tip.t": "Como aplicar (IA)",
+      "find.tip.p": "Cada achado tem uma ação <strong>“Ensinar como aplicar”</strong>: pergunta a um endpoint Claude governado por passos concretos de Databricks (caminhos de UI, SQL, verificação) para aplicar a correção — o redutor da curva de aprendizado para administradores. É orientação read-only; o Compass nunca executa.",
+      "find.l1": "<strong>Conformidade</strong> — mapeamento consultivo dos achados a frameworks de controle (um mapeamento, não uma alegação de certificação).",
+      "find.l2": "<strong>Manutenção</strong> — tarefas recorrentes de higiene geradas a partir das regras e da atualidade do scan.",
+      "find.l3": "<strong>Digest</strong> — um “o que mudou e o que corrigir primeiro” em linguagem simples, opcionalmente enviado a um canal.",
+      "agent.h": "Compass Agent",
+      "agent.p": "Um advisor governado e read-only sobre um serving endpoint. Ele explica achados, prioriza, e <strong>rascunha</strong> mudanças propostas com rollback e estimativa de blast-radius — citando ids de achado e regra, respeitando o workspace selecionado, e nunca executando. Um revisor com <code>CAN MANAGE</code> aprova; a mudança é aplicada fora do Compass.",
+      "rep.h": "Relatórios &amp; histórico",
+      "rep.l1": "<strong>Relatórios</strong> — um PDF premium por scan, gerado sob demanda e armazenado num Volume do Unity Catalog, com download no app.",
+      "rep.l2": "<strong>Histórico</strong> — um snapshot imutável por scan, para que tendências de score/cobertura e diffs de achados (novos / resolvidos / ainda abertos) entre dois scans sejam de primeira classe.",
+      "rep.l3": "<strong>Self-check</strong> — o Compass diagnostica a própria postura (governança do endpoint, grants de menor privilégio, atualidade do scan).",
+      "pr.h": "Princípios de design",
+      "pr.c1.h": "Read-only por construção", "pr.c1.p": "Collectors só leem. O agente propõe; humanos decidem. O Compass nunca executa uma mudança.",
+      "pr.c2.h": "Honesto, nunca fabricado", "pr.c2.p": "Uma fonte ausente é NOT_AVAILABLE com o grant exato necessário — não um zero confiante.",
+      "pr.c3.h": "Roda em qualquer workspace", "pr.c3.p": "Toda linha é workspace-scoped e append-only; o catálogo resolve por workspace, então habilitar um novo não exige mudança de código.",
+      "pr.c4.h": "Feito para reduzir a curva de aprendizado", "pr.c4.p": "UI multi-idioma, explicações em linguagem simples e “como aplicar” por IA em cada achado — para o admin não precisar de domínio profundo da plataforma.",
+      "next.p": "Quer rodar no seu próprio workspace? Veja o <a href=\"https://github.com/mousastech/lakehouse-compass-minsur/blob/main/docs/DEPLOYMENT.md\">guia de deploy</a> ou peça uma demonstração ao seu time de conta Databricks.",
+      "foot.note": "Lakehouse Compass · diagnóstico read-only · o agente propõe, humanos decidem. Esta página explica o app; não é uma página oficial de produto Databricks.",
+      "skip": "Pular para o conteúdo", "toc.t": "Nesta página", "foot.left": "Lakehouse Compass — o médico da plataforma Databricks", "foot.right": "Diagnosticar · Governar · Agir"
+    },
+    es: {
+      "figure.caption": "El Overview de Compass — health score, puntajes por dominio, KPIs de costo y de gobernanza del AI Gateway, con el selector de idioma y el escaneo bajo demanda.",
+      "brand.tag": "el médico de la plataforma Databricks",
+      "top.tag": "Diagnóstico &amp; observabilidad de plataforma",
+      "nav.grp.start": "Empezar", "nav.overview": "Qué es Compass", "nav.how": "Cómo funciona",
+      "nav.grp.diagnose": "Diagnosticar", "nav.domains": "Los dominios", "nav.finops": "FinOps &amp; observabilidad",
+      "nav.aiestate": "AI Estate &amp; AI Gateway", "nav.performance": "Inventario de compute", "nav.genie": "Genie &amp; costo",
+      "nav.waf": "Well-Architected", "nav.genieready": "Genie Readiness",
+      "nav.grp.act": "Actuar", "nav.findings": "Hallazgos &amp; cómo aplicar", "nav.agent": "Compass Agent", "nav.reports": "Reportes &amp; historial",
+      "nav.grp.operate": "Operar", "nav.principles": "Principios de diseño",
+      "hero.lead": "Un <strong>check-up read-only de tu plataforma Databricks</strong>: por workspace, muestra qué está sano, a dónde van el costo y el uso y qué corregir primero — y nunca cambia nada.",
+      "hero.sub": "Compass lee System Tables y APIs de la plataforma, califica tu entorno contra el Databricks Well-Architected Framework (WAF) y ordena los hallazgos con pasos de remediación. Donde una fuente no se puede leer, la pantalla muestra <em>NOT AVAILABLE</em> en lugar de adivinar.",
+      "hero.kpi1": "dominios de diagnóstico", "hero.kpi2": "pilares WAF calificados", "hero.kpi3": "idiomas de la UI (EN · PT · ES)", "hero.kpi4": "cambios ejecutados — solo consultivo",
+      "overview.h": "Qué es Compass",
+      "overview.p1": "Lakehouse Compass es una app de diagnóstico y observabilidad que corre íntegramente en la plataforma Databricks. Responde una pregunta del administrador del workspace — <em>“¿Mi workspace está sano, gobernado y eficiente en costo, y por dónde empiezo a corregir?”</em> — sin requerir dominio profundo de la plataforma.",
+      "overview.p2": "Nunca cambia nada. Cada collector es read-only; el Agente <strong>propone</strong> cambios para que un humano con <code>CAN MANAGE</code> apruebe, y la ejecución ocurre fuera de Compass. Donde falta una fuente o un grant, la pantalla lo dice exactamente en vez de inventar un número. Corre en <strong>cualquier workspace</strong> — el catálogo se resuelve por workspace, así que habilitar uno nuevo no requiere cambios de código.",
+      "overview.tip.t": "Multi-idioma, pensado para el admin",
+      "overview.tip.p": "Toda la UI está disponible en <strong>English, Português-BR y Español</strong>, y cada hallazgo ofrece un “cómo aplicar” paso a paso generado por IA — para que un administrador que no conoce la plataforma a fondo pueda actuar con confianza.",
+      "how.h": "Cómo funciona", "how.p": "Tres partes, desacopladas por el almacenamiento en Delta:",
+      "how.c1.h": "Scan", "how.c1.p": "Un job serverless corre los collectors read-only contra System Tables y APIs de plataforma, por workspace, y agrega resultados a Delta. Dispáralo bajo demanda desde la app, o por agenda.",
+      "how.c2.h": "Store", "how.c2.p": "Hallazgos, scores, costo, uso, gobernanza y readiness caen en el esquema de Compass (<code>&lt;catalog&gt;.lakehouse_compass.*</code>), indexados por scan y workspace — el historial se acumula.",
+      "how.c3.h": "App", "how.c3.p": "Una app React lee el último scan del workspace seleccionado, con fallback demo para que cada pantalla siempre renderice. Idioma y workspace se cambian en la barra superior.",
+      "how.note.t": "Disponibilidad honesta",
+      "how.note.p": "Un collector que no puede leer su fuente resuelve esa capacidad como <strong>NOT_AVAILABLE</strong> y no genera hallazgos — nunca un score fabricado. La cobertura (la fracción de fuentes utilizables) se muestra junto a cada score, para que un número alto con poca verificación no se confunda con salud comprobada.",
+      "domains.h": "Los dominios",
+      "domains.p": "Compass cubre 11 dominios. Nueve se califican: el score general es su promedio ponderado (los pesos suman 100), y cada uno empieza en 100 y pierde puntos por la severidad de sus hallazgos abiertos. Compliance y Maintenance trabajan sobre los mismos hallazgos, pero no tienen peso.",
+      "domains.th1": "Dominio", "domains.th2": "Qué entrega", "domains.th3": "Peso",
+            "domains.security": "Postura y hallazgos abiertos por severidad — principals con exceso de privilegio, grants amplios, PAT vs OAuth.",
+      "domains.finops": "Observabilidad de costo: gasto en el tiempo, por producto/identidad/dueño, drill de lo no atribuido.",
+      "domains.aiestate": "Matriz de gobernanza AI Gateway por endpoint + quién usa cada endpoint.",
+      "domains.governance": "Semantic readiness y cobertura de metadatos/descripciones en el catálogo gobernado.",
+      "domains.performance": "Inventario de compute (warehouses + clusters), salud de config, costo y latencia de queries.",
+      "domains.usage": "Usuarios activos, adopción y patrones de uso en la semana.",
+      "domains.genie": "Inventario de Agentes + una vista de costo &amp; consumo de Genie (split por surface, gratis-vs-facturado).",
+      "domains.lakebase": "Postura de instancias, native-login, roles, row-level security.",
+      "domains.reliability": "Tasa de fallo de las ejecuciones de jobs.",
+      "domains.compliance": "Mapeo consultivo de los hallazgos a marcos de control — un mapeo, no una certificación.",
+      "domains.maintenance": "Tareas recurrentes de higiene generadas a partir de las reglas y la vigencia del scan.",
+      "finops.h": "FinOps &amp; observabilidad de costo",
+      "finops.p": "Todo lo facturado, legible para el administrador: <strong>qué</strong> cuesta, <strong>cuánto</strong>, <strong>cuándo</strong> y <strong>cómo</strong> se usa — todo desde <code>system.billing.usage</code>.",
+      "finops.l1": "<strong>Costo en el tiempo</strong> — un gráfico evolutivo con filtro de período (30d / 90d / 6M / 12M o un mes específico) y granularidad mensual/diaria.",
+      "finops.l2": "<strong>Desglose &amp; drill</strong> — un treemap de costo por producto; haz clic hasta recurso, identidad, dueño efectivo y tags.",
+      "finops.l3": "<strong>Drill de lo no atribuido</strong> — el gasto sin identidad run-as (warehouses, apps, jobs serverless) se resuelve a un dueño efectivo, así “no atribuido” se explica, no se esconde.",
+      "finops.l4": "<strong>Quién lo está usando</strong> — mayores consumidores por costo y DBUs, con explicaciones en lenguaje simple de cada métrica.",
+      "aie.h": "AI Estate &amp; gobernanza de AI Gateway",
+      "aie.p": "Para cada endpoint de model serving, Compass muestra una <strong>matriz de gobernanza AI Gateway por endpoint</strong> y cómo se está usando realmente.",
+      "aie.l1": "<strong>Matriz de gobernanza</strong> — usage tracking, payload logging, rate limits y guardrails por endpoint, agregados a un badge <em>Gobernado / Parcial / No gobernado</em> y a un “% gobernado” del workspace.",
+      "aie.l2": "<strong>Uso &amp; quién lo usa</strong> — solicitudes, requesters distintos, tokens y tasa de error desde <code>system.serving.endpoint_usage</code>.",
+      "aie.l3": "<strong>Drill</strong> — haz clic en un endpoint para ver su configuración completa y los principales requesters que lo impulsan.",
+      "perf.h": "Performance &amp; inventario de compute",
+      "perf.p": "Más allá de la latencia de queries, Compass inventaria el compute que factura: <strong>SQL warehouses y clusters interactivos</strong>, cada uno con su salud de configuración (auto-stop, serverless, versión de DBR, auto-termination), costo de 30 días, utilización y volumen de queries — para detectar fácilmente compute ocioso o mal configurado.",
+      "genie.h": "Genie &amp; costo de Genie",
+      "genie.p": "La pantalla Genie inventaria los Genie Agents y agrega una vista de <strong>costo &amp; consumo</strong>: el split entre las surfaces Genie Code y Genie Agents, uso gratis-vs-facturado por usuario contra la franquicia mensual gratuita, y costo/DBUs en el tiempo.",
+      "waf.h": "Evaluación Well-Architected",
+      "waf.p": "Cada regla mapea a uno o más pilares del <strong>Databricks Well-Architected Framework</strong>. Un catálogo de controles se califica por pilar como <em>pass / gap / requiere validación</em>, con una banda de confianza para que un score alto con pocas verificaciones automatizadas no se sobreestime.",
+      "waf.p1": "Excelencia Operacional", "waf.p2": "Seguridad, Privacidad &amp; Cumplimiento", "waf.p3": "Confiabilidad", "waf.p4": "Eficiencia de Performance", "waf.p5": "Optimización de Costo", "waf.p6": "Gobernanza de Datos &amp; IA", "waf.p7": "Interoperabilidad &amp; Usabilidad",
+      "gr.h": "Genie Readiness",
+      "gr.p1": "Un <strong>score de preparación de 0–100</strong> en siete pilares ponderados — la base de semántica de negocio de Unity Catalog (UC) que alimenta una Genie Ontology aprendida — cada uno con un nivel de madurez 0–4, señales, gaps y orientación guiada por gaps.",
+      "gr.p2": "Los scores son funciones deterministas de señales técnicas read-only (sin autoevaluación), así que scans repetidos del mismo workspace son directamente comparables.",
+      "gr.th1": "Pilar", "gr.th2": "Fuente de la señal", "gr.th3": "Peso",
+      "gr.r1": "Riqueza de Metadatos", "gr.r1d": "Cobertura de comentarios de tabla &amp; columna, tags gobernadas",
+      "gr.r2": "Métricas", "gr.r2d": "UC metric views &amp; sus descripciones",
+      "gr.r3d": "Agentes &amp; actividad de 30 días",
+      "gr.r4": "Base de Unity Catalog", "gr.r4d": "Catálogos, esquemas, footprint de tablas",
+      "gr.r5": "Relaciones &amp; Modelado", "gr.r5d": "Constraints PK/FK &amp; una capa gold curada",
+      "gr.r6": "Dominios &amp; Stewardship", "gr.r6d": "Tags de dominio / steward, activos certificados",
+      "gr.r7": "Adopción &amp; Actividad", "gr.r7d": "Usuarios activos &amp; volumen de queries (30d)",
+      "gr.m0": "Ausente", "gr.m0d": "no presente", "gr.m1": "Inicial", "gr.m1d": "ad hoc / sin curar",
+      "gr.m2": "En desarrollo", "gr.m2d": "parcial, inconsistente", "gr.m3": "Establecido", "gr.m3d": "amplio, gobernado",
+      "gr.m4": "Optimizado", "gr.m4d": "integral, certificado",
+      "find.h": "Hallazgos &amp; “cómo aplicar”",
+      "find.p": "Los hallazgos son los átomos de Compass: una regla evaluada contra un recurso, con evidencia, remediación y controles de framework — buscables y filtrables por dominio y severidad, escritos append-only por scan para que el historial sea comparable.",
+      "find.tip.t": "Cómo aplicar (IA)",
+      "find.tip.p": "Cada hallazgo tiene una acción <strong>“Enséñame cómo aplicar”</strong>: pregunta a un endpoint Claude gobernado por pasos concretos de Databricks (rutas de UI, SQL, verificación) para aplicar la corrección — el reductor de la curva de aprendizaje para administradores. Es orientación read-only; Compass nunca ejecuta.",
+      "find.l1": "<strong>Cumplimiento</strong> — mapeo consultivo de los hallazgos a frameworks de control (un mapeo, no una afirmación de certificación).",
+      "find.l2": "<strong>Mantenimiento</strong> — tareas recurrentes de higiene generadas a partir de las reglas y la vigencia del scan.",
+      "find.l3": "<strong>Digest</strong> — un “qué cambió y qué corregir primero” en lenguaje simple, opcionalmente enviado a un canal.",
+      "agent.h": "Compass Agent",
+      "agent.p": "Un advisor gobernado y read-only sobre un serving endpoint. Explica hallazgos, los prioriza, y <strong>redacta</strong> cambios propuestos con rollback y estimación de blast-radius — citando ids de hallazgo y regla, respetando el workspace seleccionado, y nunca ejecutando. Un revisor con <code>CAN MANAGE</code> aprueba; el cambio se aplica fuera de Compass.",
+      "rep.h": "Reportes &amp; historial",
+      "rep.l1": "<strong>Reportes</strong> — un PDF premium por scan, generado bajo demanda y almacenado en un Volume de Unity Catalog, descargable en la app.",
+      "rep.l2": "<strong>Historial</strong> — un snapshot inmutable por scan, para que las tendencias de score/cobertura y los diffs de hallazgos (nuevos / resueltos / aún abiertos) entre dos scans sean de primera clase.",
+      "rep.l3": "<strong>Self-check</strong> — Compass diagnostica su propia postura (gobernanza del endpoint, grants de menor privilegio, vigencia del scan).",
+      "pr.h": "Principios de diseño",
+      "pr.c1.h": "Read-only por construcción", "pr.c1.p": "Los collectors solo leen. El agente propone; los humanos deciden. Compass nunca ejecuta un cambio.",
+      "pr.c2.h": "Honesto, nunca fabricado", "pr.c2.p": "Una fuente ausente es NOT_AVAILABLE con el grant exacto necesario — no un cero confiado.",
+      "pr.c3.h": "Corre en cualquier workspace", "pr.c3.p": "Cada fila es workspace-scoped y append-only; el catálogo se resuelve por workspace, así que habilitar uno nuevo no requiere cambios de código.",
+      "pr.c4.h": "Diseñado para bajar la curva de aprendizaje", "pr.c4.p": "UI multi-idioma, explicaciones en lenguaje simple y “cómo aplicar” por IA en cada hallazgo — para que el admin no necesite dominio profundo de la plataforma.",
+      "next.p": "¿Quieres ejecutarlo en tu propio workspace? Consulta la <a href=\"https://github.com/mousastech/lakehouse-compass-minsur/blob/main/docs/DEPLOYMENT.md\">guía de despliegue</a> o pide una demostración a tu equipo de cuenta de Databricks.",
+      "foot.note": "Lakehouse Compass · diagnóstico read-only · el agente propone, los humanos deciden. Esta página explica la app; no es una página oficial de producto Databricks.",
+      "skip": "Saltar al contenido", "toc.t": "En esta página", "foot.left": "Lakehouse Compass — el médico de la plataforma Databricks", "foot.right": "Diagnosticar · Gobernar · Actuar"
+    }
+  };
+
+  // ---- language engine ----
+  (function () {
+    var root = document.documentElement;
+    var LANGS = { en: "en", pt: "pt", es: "es" };
+    function readLang() {
+      try { var s = localStorage.getItem('compass_docs_lang'); if (s && LANGS[s]) return s; } catch (e) {}
+      return 'en';
+    }
+    function apply(lang) {
+      var dict = I18N[lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-i18n');
+        var v = dict[k];
+        if (v == null) v = I18N.en[k];
+        if (v != null) el.innerHTML = v;
+      });
+      root.setAttribute('lang', lang === 'pt' ? 'pt-BR' : lang);
+      document.querySelectorAll('.langsw button').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+        b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+      });
+      buildToc();
+    }
+    function setLang(lang) {
+      if (!LANGS[lang]) lang = 'en';
+      try { localStorage.setItem('compass_docs_lang', lang); } catch (e) {}
+      apply(lang);
+    }
+    document.querySelectorAll('.langsw button').forEach(function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+    });
+    window.__setLang = setLang;
+    window.__applyLang = function () { apply(readLang()); };
+  })();
+
+  // theme toggle (per-viewer convenience; wrapped for private-mode safety)
+  (function () {
+    var root = document.documentElement;
+    try {
+      var saved = localStorage.getItem('compass_docs_theme');
+      if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+    } catch (e) {}
+    var btn = document.getElementById('themeBtn');
+    btn && btn.addEventListener('click', function () {
+      var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      var cur = root.getAttribute('data-theme') || (dark ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('compass_docs_theme', next); } catch (e) {}
+    });
+  })();
+
+  // mobile nav
+  (function () {
+    var body = document.body, btn = document.getElementById('menuBtn'), scrim = document.getElementById('scrim');
+    function sync() { btn && btn.setAttribute('aria-expanded', body.classList.contains('nav-open') ? 'true' : 'false'); }
+    function close() { body.classList.remove('nav-open'); sync(); }
+    btn && btn.addEventListener('click', function () { body.classList.toggle('nav-open'); sync(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('nav-open')) { close(); btn && btn.focus(); } });
+    scrim && scrim.addEventListener('click', close);
+    document.querySelectorAll('nav.side a').forEach(function (a) { a.addEventListener('click', close); });
+  })();
+
+  // build right-hand TOC from the h2s (re-run on language change)
+  function buildToc() {
+    var toc = document.getElementById('tocLinks');
+    if (!toc) return;
+    toc.innerHTML = '';
+    var heads = Array.prototype.slice.call(document.querySelectorAll('main h2[id]'));
+    heads.forEach(function (h) {
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.replace('#', '').trim();
+      toc.appendChild(a);
+    });
+    var links = Array.prototype.slice.call(document.querySelectorAll('nav.side a[href^="#"], aside.toc a[href^="#"]'));
+    var byId = {};
+    links.forEach(function (l) { var id = l.getAttribute('href').slice(1); (byId[id] = byId[id] || []).push(l); });
+    var targets = Array.prototype.slice.call(document.querySelectorAll('main h2[id]'));
+    if (!('IntersectionObserver' in window)) return;
+    if (window.__io) window.__io.disconnect();
+    window.__io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        links.forEach(function (l) { l.classList.remove('active'); });
+        (byId[en.target.id] || []).forEach(function (l) { l.classList.add('active'); });
+      });
+    }, { rootMargin: '-64px 0px -70% 0px', threshold: 0 });
+    targets.forEach(function (t) { window.__io.observe(t); });
+  }
+
+  // init language (also builds the TOC)
+  window.__applyLang();
+</script>
+</html>

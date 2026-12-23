@@ -1,0 +1,70 @@
+# Lakehouse Compass — platform ontology (v0.1)
+# Single source for what Ask Compass knows about the diagnostic: entities (and the
+# Compass table each lives in), relations, governed metrics and multilingual
+# synonyms. The scan job writes it (with the rule catalog) to the Compass schema;
+# the app reads it from there. Rules themselves stay in rules/definitions/*.yaml.
+version: "0.1"
+
+entities:
+  Workspace:   {key: workspace_id, table: workspaces, attrs: [workspace_name, env_label], about: "A Databricks workspace scanned by Compass (hub or remote)."}
+  Scan:        {key: scan_id, table: scan_runs, attrs: [generated_at, overall_score, coverage_pct], about: "One diagnostic run; every row in Compass carries its scan_id."}
+  Domain:      {key: domain, table: scores, attrs: [score, findings, critical_findings], about: "Diagnostic domain (finops, security, governance, performance, usage, reliability, genie, ai_estate, lakebase, storage)."}
+  Rule:        {key: rule_id, table: rule_catalog, attrs: [title, severity, domain, requires, waf_pillars, remediation, docs], about: "A check Compass evaluates; findings are instances of rules."}
+  Finding:     {key: finding_id, table: findings, attrs: [rule_id, domain, severity, status, resource, evidence_json, remediation], about: "An open issue detected by a rule in a workspace."}
+  Capability:  {key: capability_id, table: capabilities, attrs: [availability, source, error], about: "A data source Compass could (AVAILABLE) or could not (NOT_AVAILABLE, with the reason) read."}
+  WafPillar:   {key: pillar, table: waf_scores, attrs: [score, controls_total, controls_passed], about: "Well-Architected pillar band score."}
+  WafControl:  {key: control_id, table: waf_controls, attrs: [pillar, title, status, remediation, doc_url, rule_id], about: "Well-Architected control, mapped to a rule."}
+  Identity:    {key: user, table: user_segments, attrs: [segment, recommended, sql_queries, classic_dbus], about: "A user or service principal; segmented SQL_ONLY / LIGHT / HEAVY / POWER."}
+  Cluster:     {key: cluster_id, table: compute_guardrails, attrs: [cluster_name, cluster_source, owner, has_policy, spot, cost_30d, photon_cost_30d], about: "Classic cluster with its cost guardrails."}
+  ClusterPolicy: {key: policy_id, table: policy_guardrails, attrs: [name, missing_json], about: "Cluster policy and the cost guardrails it lacks (DBU/hour cap, auto-termination, mandatory tags)."}
+  Compute:     {key: compute_id, table: compute_inventory, attrs: [kind, name, serverless, auto_stop_min, owner, queries_30d, p90_ms, cost_usd_30d], about: "SQL warehouses and interactive clusters with 30-day cost and utilisation."}
+  ServingEndpoint: {key: endpoint_name, table: ai_estate_inventory, attrs: [entity_type, entity_name, owner], about: "Model serving / AI endpoint and what it serves (governance in ai_gateway_config)."}
+  GenieSpace:  {key: space_id, table: genie_space_inventory, attrs: [title, setup_score, usage_status, owner], about: "Genie space (agent) with setup score and usage."}
+  Table:       {key: "catalog.schema.table", table: storage_tables, attrs: [status, flags, steward, active_gb, reads, savings_usd_month], about: "UC table with storage hygiene status (hub workspace only)."}
+  CostRecord:  {key: "product+sku+identity+resource", table: cost_detail, attrs: [product, sku, identity, owner, resource_type, resource_name, tags_json, cost_usd, dbus], about: "30-day list-price cost by product, SKU, identity and resource."}
+  CostDay:     {key: "usage_date+product", table: cost_trend, attrs: [usage_date, product, cost_usd], about: "Daily cost by product (up to 12 months)."}
+  Recommendation: {key: recommendation_id, table: finops_recommendations, attrs: [rule_id, resource_name, savings_low_usd, savings_point_usd, savings_high_usd, confidence, effort_band, savings_status], about: "Dollarized FinOps recommendation with a savings band."}
+  UsageSlot:   {key: "kind+source+x+hour", table: usage_rhythm, attrs: [kind, source, x, hour, n, avg_ms, p95_ms], about: "Activity per hour x day-of-week (dow) or day-of-month (dom), SQL or classic."}
+
+relations:
+  - [Workspace, hasScan, Scan]
+  - [Scan, produced, Finding]
+  - [Finding, instanceOf, Rule]
+  - [Rule, inDomain, Domain]
+  - [Rule, requires, Capability]
+  - [Rule, affects, WafPillar]
+  - [WafPillar, has, WafControl]
+  - [WafControl, mapsTo, Rule]
+  - [Finding, about, "Cluster|Compute|ServingEndpoint|GenieSpace|Table|ClusterPolicy"]
+  - [Identity, owns, "Cluster|GenieSpace|Table|ServingEndpoint"]
+  - [CostRecord, chargedTo, Identity]
+  - [CostRecord, onResource, "Cluster|Compute|ServingEndpoint"]
+  - [Cluster, governedBy, ClusterPolicy]
+  - [Recommendation, targets, "Cluster|Compute|ServingEndpoint"]
+  - [Recommendation, from, Rule]
+  - [Workspace, sameMetastoreAs, Workspace]
+
+metrics:
+  spend_30d:            {table: cost_detail, def: "SUM(cost_usd)", note: "Databricks list price; no discounts, no cloud infrastructure."}
+  unattributed_pct:     {table: cost_detail, def: "share of spend with no run-as identity and no owner"}
+  mtd_spend:            {table: cost_trend, def: "SUM(cost_usd) in the current month"}
+  projected_eom:        {table: cost_trend, def: "month-to-date / days elapsed x days in month (run-rate)"}
+  photon_premium:       {table: compute_guardrails, def: "Photon cost x (1 - 1/multiplier); multiplier 2.9 AWS, 2.5 Azure/GCP"}
+  policy_coverage_pct:  {table: compute_guardrails, def: "interactive clusters with a policy / interactive clusters"}
+  spot_worker_pct:      {table: compute_guardrails, def: "clusters with spot workers / clusters with workers"}
+  comment_coverage_pct: {table: governance_metrics, def: "tables with a description / tables (workspace-attributed catalogs)"}
+  genie_readiness:      {table: genie_readiness, def: "overall and per-pillar Genie Ontology readiness score"}
+  savings_bookable:     {table: finops_recommendations, def: "SUM(savings_low_usd) where savings_status = bookable"}
+  open_findings:        {table: findings, def: "COUNT(*) by severity / domain at the latest scan"}
+
+synonyms:
+  spend:         [gasto, custo, costo, cost, consumo, consumption, fatura, factura]
+  unattributed:  [sem dono, sem atribuição, sin atribución, sin dueño, unowned, unattributed]
+  prod:          [produção, producción, production, prd]
+  dev:           [desenvolvimento, desarrollo, development, noprod, non-prod]
+  cluster_policy: [policy, política de cluster, politica, guardrail]
+  photon:        [photon, motor photon]
+  spot:          [spot, preemptible, instâncias spot, instancias spot]
+  genie_code:    [assistente, assistant, genie code, instruções do workspace]
+  quick_win:     [quick win, ganho rápido, ganancia rápida]
+  heavy_user:    [usuário pesado, usuario pesado, heavy user, power user]

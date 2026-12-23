@@ -1,0 +1,13 @@
+.DS_Store
+.databricks/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+client/dist/
+.env
+.pytest_cache/
+# Customer-specific bundle targets (host, workspace id, SP, catalog) — never public.
+*.local.yml
+.impeccable/hook.cache.json

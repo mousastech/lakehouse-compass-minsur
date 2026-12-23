@@ -1,0 +1,30 @@
+# Copy to databricks.local.yml (gitignored) and fill in your values.
+#   cp databricks.local.yml.example databricks.local.yml
+# Deploy: databricks bundle deploy -t mycompany -p <cli-profile>
+targets:
+  mycompany:
+    mode: development
+    workspace:
+      host: https://<your-workspace-host>
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      # App name (default lakehouse-compass). Must match the app created in step 2.
+      app_name: lakehouse-compass
+      # Catalog + schema where the scan writes the Compass Delta tables.
+      # If they are not main.lakehouse_compass, also set COMPASS_CATALOG /
+      # COMPASS_SCHEMA in app/app.yaml (same values).
+      compass_catalog: main
+      compass_schema: lakehouse_compass
+      # Numeric workspace id (the ?o= value in the workspace URL).
+      compass_workspace_id: "<workspace-id>"
+      # SQL warehouse the app reads with (serverless 2X-Small is enough).
+      sql_warehouse_id: <warehouse-id>
+      # Application id (UUID) of the app's service principal —
+      # `databricks apps get lakehouse-compass` → service_principal_client_id.
+      app_service_principal: <app-sp-application-id>
+      # Serving endpoint for the Compass Agent (must exist in the workspace).
+      compass_llm_endpoint: databricks-claude-sonnet-4-5
+      # Optional: business domains for the Genie Ontology readiness ladder.
+      # domains_json: '[{"name":"Sales","schemas":["main.sales_gold"]}]'
+      # Optional: extra tag keys for the Tag Profile.
+      # tag_profile_json: '{"roles":{"domain":{"keys":["bu"]}}}'

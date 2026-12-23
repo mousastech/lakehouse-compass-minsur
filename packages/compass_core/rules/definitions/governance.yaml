@@ -1,0 +1,236 @@
+rules:
+  - id: GOV-025
+    domain: governance
+    title: Top tables lacking descriptions (metadata debt)
+    description: >
+      Tables without comments/descriptions degrade discoverability and the
+      quality of Genie/agent answers. A high share of undocumented tables is
+      metadata debt that lowers Semantic Readiness.
+    severity: low
+    level: RECOMMENDED
+    requires: [tags]
+    frameworks: ["DBX-SBP:GOV-2"]
+    waf_pillars: [data_ai_governance, interoperability_usability]
+    agent_explainer: >
+      Undocumented tables make Genie and analysts guess. Add descriptions to the
+      most-queried tables first.
+    remediation: >
+      Add COMMENT ON TABLE / column comments to the top-queried tables; enforce
+      description coverage for gold assets.
+    docs:
+      - https://docs.databricks.com/data-governance/unity-catalog/
+
+  - id: GOV-016
+    domain: governance
+    title: Governed tags defined but never applied
+    description: >
+      Governed tag policies (excluding Databricks system tags) that are not
+      applied to any object in the catalogs the scan can read indicate a
+      governance boundary that is not actually in force. Governed tags are
+      account-level, so shared accounts inflate the count.
+    severity: medium
+    level: RECOMMENDED
+    requires: [tags, tag_policies]
+    frameworks: ["DBX-SBP:GOV-1"]
+    waf_pillars: [data_ai_governance]
+    agent_explainer: >
+      A tag policy nobody applies protects nothing. Apply governed tags to the
+      objects they are meant to classify.
+    remediation: >
+      Apply governed tags to the relevant tables/columns, or retire unused tag
+      policies.
+    docs:
+      - https://docs.databricks.com/data-governance/unity-catalog/tags.html
+
+  - id: GOV-030
+    domain: governance
+    title: Gold tables without an owner/steward tag
+    description: >
+      Tables in the curated (gold) layer — resolved through the Tag Profile, with
+      catalog/schema tags inherited — that carry no owner or steward tag. Nobody
+      is accountable for the assets users and Genie are meant to trust.
+    severity: medium
+    level: RECOMMENDED
+    requires: [tags]
+    frameworks: ["DBX-SBP:GOV-2"]
+    waf_pillars: [data_ai_governance]
+    agent_explainer: >
+      Gold tables need a named owner. Tag the table or its schema with the owner
+      or steward so questions and incidents have somewhere to go.
+    remediation: >
+      Apply an owner/steward tag (any key mapped to the owner role in the Tag
+      Profile) to each gold table or its schema.
+    docs:
+      - https://docs.databricks.com/data-governance/unity-catalog/tags.html
+
+  - id: GOV-031
+    domain: governance
+    title: Gold tables not certified
+    description: >
+      Gold-layer tables without a certification tag on the table itself
+      (system.certification_status = certified, or a mapped equivalent).
+      Certification is not inherited from the catalog or schema.
+    severity: low
+    level: RECOMMENDED
+    requires: [tags]
+    frameworks: ["DBX-SBP:GOV-2"]
+    waf_pillars: [data_ai_governance, interoperability_usability]
+    agent_explainer: >
+      Certified tables tell users and Genie which source is canonical. Certify the
+      gold tables that are meant to be the source of truth.
+    remediation: >
+      Set system.certification_status = certified on canonical gold tables and
+      deprecated on the ones being retired.
+    docs:
+      - https://docs.databricks.com/aws/en/admin/governed-tags/
+
+  - id: GOV-033
+    domain: governance
+    title: Domains without a named owner/steward
+    description: >
+      Business domains (domain-role tag values) where no table carries an owner
+      or steward tag, directly or inherited.
+    severity: low
+    level: RECOMMENDED
+    requires: [tags]
+    frameworks: ["DBX-SBP:GOV-2"]
+    waf_pillars: [data_ai_governance]
+    agent_explainer: >
+      A domain without a steward has no one deciding its definitions and quality
+      bar. Name one per domain.
+    remediation: >
+      Tag at least each domain's schemas with an owner/steward.
+    docs:
+      - https://docs.databricks.com/data-governance/unity-catalog/tags.html
+
+  - id: GOV-040
+    domain: governance
+    title: Generic or empty-of-meaning descriptions
+    description: >
+      Column comments that exist but say nothing: they repeat the column name,
+      are placeholders (TBD, n/a), generic phrases ("Name of the column"), too
+      short, or the same boilerplate reused across different columns. Scoped to
+      gold tables when the layer is tagged, otherwise all tables. Fires when at
+      least 10% of the documented columns are weak.
+    severity: medium
+    level: RECOMMENDED
+    requires: [tags]
+    frameworks: ["DBX-SBP:GOV-2"]
+    waf_pillars: [data_ai_governance, interoperability_usability]
+    agent_explainer: >
+      Having a description is not the same as having a useful one. Genie and
+      analysts need meaning, unit, grain and business rules — not the column
+      name restated.
+    remediation: >
+      Rewrite weak comments on the most-used gold columns first; replace
+      boilerplate with column-specific meaning.
+    docs:
+      - https://docs.databricks.com/aws/en/comments/
+
+  - id: GOV-034
+    domain: governance
+    title: "Tag drift: the same concept is tagged several ways"
+    description: >
+      Tag keys in use that differ only by case or separators (Camada/camada),
+      an ungoverned key in use that is a variant of a governed key, a Tag
+      Profile role carried by several keys, or values of one role that differ
+      only by case (Gold/gold). Policies and ABAC conditions written against
+      one spelling miss the others. Databricks system tags are excluded.
+    severity: low
+    level: RECOMMENDED
+    requires: [tags, tag_policies]
+    frameworks: ["DBX-SBP:GOV-1"]
+    waf_pillars: [data_ai_governance]
+    agent_explainer: >
+      One concept should have one governed key and one spelling per value,
+      otherwise filters, scorecards and ABAC policies silently miss assets.
+    remediation: >
+      Choose the surviving governed key per concept, re-tag the variants, and
+      map the survivor in the Tag Profile.
+    docs:
+      - https://docs.databricks.com/aws/en/admin/governed-tags/
+
+  - id: GOV-035
+    domain: governance
+    title: Governed tags used with values outside their allowed list
+    description: >
+      Assignments of a governed key whose value is not in the tag policy's
+      allowed values — typically tags applied before the policy existed. ABAC
+      conditions on the allowed values do not match them.
+    severity: medium
+    level: RECOMMENDED
+    requires: [tags, tag_policies]
+    frameworks: ["DBX-SBP:GOV-1"]
+    waf_pillars: [data_ai_governance, security]
+    agent_explainer: >
+      A governed key with a value the policy does not allow is invisible to the
+      policies built on that key. Re-tag or extend the allowed list.
+    remediation: >
+      Re-tag the objects with an allowed value, or add the value to the tag
+      policy when it is legitimate.
+    docs:
+      - https://docs.databricks.com/aws/en/admin/governed-tags/manage-governed-tags
+
+  - id: GOV-036
+    domain: governance
+    title: Catalogs without Data Classification
+    description: >
+      Managed catalogs with no Data Classification configuration, so sensitive
+      columns are never detected or auto-tagged with class.* governed tags.
+    severity: low
+    level: RECOMMENDED
+    requires: [data_classification_config]
+    frameworks: ["DBX-SBP:DATA-1"]
+    waf_pillars: [data_ai_governance, security]
+    agent_explainer: >
+      Without classification, sensitive data is only protected where someone
+      remembered to tag it. Enable it on catalogs that hold business data.
+    remediation: >
+      Enable Data Classification per catalog (Catalog Explorer → Details →
+      Enable); scans are billed under the DATA_CLASSIFICATION billing origin.
+    docs:
+      - https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-classification
+
+  - id: GOV-041
+    domain: governance
+    title: Low-quality descriptions on priority assets (LLM review)
+    description: >
+      At least 20% of the reviewed column descriptions on priority tables
+      (curated, certified, most read) were judged weak or poor by the governed
+      compass-llm endpoint with a fixed rubric (specificity, business meaning,
+      plausibility, usefulness for Genie). Reviews run in the app and are picked
+      up by the next scan; only reviews of comments that are still current count.
+    severity: medium
+    level: RECOMMENDED
+    requires: [tags]
+    frameworks: ["DBX-SBP:GOV-2"]
+    waf_pillars: [data_ai_governance, interoperability_usability]
+    agent_explainer: >
+      The columns people actually use have descriptions that do not explain
+      them. Review the suggested rewrites and propose the right ones.
+    remediation: >
+      On the Governance screen, review the LLM suggestions, select the correct
+      ones and propose them; apply the approved statements outside Compass.
+    docs:
+      - https://docs.databricks.com/aws/en/comments/
+
+
+  - id: MWS-001
+    domain: governance
+    title: Catalogs of this workspace are not readable by the Compass hub
+    description: >
+      In a multi-workspace (hub-and-spoke) scan, UC metadata is read from the hub.
+      Catalogs bound only to another workspace (ISOLATED) are invisible to the hub,
+      so their descriptions, tags and protection cannot be diagnosed.
+    severity: low
+    level: RECOMMENDED
+    requires: [remote_api]
+    frameworks: []
+    waf_pillars: [data_ai_governance]
+    agent_explainer: >
+      Compass runs in one workspace and cannot see catalogs bound only to the
+      others. Bind them read-only to the Compass workspace to include them.
+    remediation: >
+      Assign the listed catalogs to the hub workspace with a READ_ONLY binding.
+    docs:
+      - https://docs.databricks.com/aws/en/catalogs/binding

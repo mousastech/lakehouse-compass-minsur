@@ -1,0 +1,246 @@
+@import "@databricks/appkit-ui/styles.css";
+
+/* ── Lakehouse Compass — dark-first design system (spec §20.2) ───────────────
+   Deep-space navy ground, cyan/teal "compass" primary. Semantic tokens for
+   severity and the nine diagnostic domains are shared by cards, badges and
+   charts. Dark is the default (:root); `.light` on <html> opts into light. */
+
+:root {
+  --radius: 0.7rem;
+
+  /* Surfaces */
+  --background: oklch(0.19 0.02 255);
+  --foreground: oklch(0.96 0.01 250);
+  --card: oklch(0.23 0.024 258);
+  --card-foreground: oklch(0.96 0.01 250);
+  --popover: oklch(0.23 0.024 258);
+  --popover-foreground: oklch(0.96 0.01 250);
+
+  --primary: oklch(0.78 0.13 195);
+  --primary-foreground: oklch(0.18 0.03 240);
+  --secondary: oklch(0.29 0.02 258);
+  --secondary-foreground: oklch(0.95 0.01 250);
+  --muted: oklch(0.28 0.02 258);
+  --muted-foreground: oklch(0.72 0.02 250);
+  --accent: oklch(0.33 0.04 240);
+  --accent-foreground: oklch(0.96 0.01 250);
+
+  --destructive: oklch(0.64 0.22 22);
+  --destructive-foreground: oklch(0.98 0 0);
+
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.78 0.13 195);
+
+  --chart-1: oklch(0.78 0.13 195);
+  --chart-2: oklch(0.72 0.15 155);
+  --chart-3: oklch(0.74 0.16 85);
+  --chart-4: oklch(0.68 0.19 30);
+  --chart-5: oklch(0.66 0.16 300);
+
+  --sidebar: oklch(0.16 0.02 258);
+  --sidebar-foreground: oklch(0.9 0.01 250);
+  --sidebar-primary: oklch(0.78 0.13 195);
+  --sidebar-primary-foreground: oklch(0.16 0.03 240);
+  --sidebar-accent: oklch(0.26 0.025 258);
+  --sidebar-accent-foreground: oklch(0.95 0.01 250);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.78 0.13 195);
+
+  /* Severity (spec §20.2) */
+  --sev-critical: oklch(0.62 0.23 18);
+  --sev-high: oklch(0.7 0.19 42);
+  --sev-medium: oklch(0.8 0.16 85);
+  --sev-low: oklch(0.72 0.12 210);
+  --sev-info: oklch(0.7 0.02 250);
+
+  /* Domains (spec §20.2) */
+  --domain-security: oklch(0.68 0.19 25);
+  --domain-finops: oklch(0.75 0.16 150);
+  --domain-ai_estate: oklch(0.72 0.16 300);
+  --domain-governance: oklch(0.72 0.14 255);
+  --domain-performance: oklch(0.78 0.13 195);
+  --domain-usage: oklch(0.75 0.15 175);
+  --domain-genie: oklch(0.74 0.16 330);
+  --domain-lakebase: oklch(0.76 0.15 85);
+  --domain-reliability: oklch(0.72 0.12 230);
+  --domain-storage: oklch(0.74 0.11 55);
+
+  /* Motion (spec §20.2) */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 400ms;
+  --dur-story: 800ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.light {
+  --background: oklch(0.98 0.004 250);
+  --foreground: oklch(0.22 0.02 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.02 255);
+  --primary: oklch(0.58 0.12 205);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.01 250);
+  --secondary-foreground: oklch(0.26 0.02 255);
+  --muted: oklch(0.95 0.01 250);
+  --muted-foreground: oklch(0.5 0.02 250);
+  --accent: oklch(0.93 0.03 220);
+  --accent-foreground: oklch(0.26 0.02 255);
+  --border: oklch(0.9 0.01 250);
+  --input: oklch(0.9 0.01 250);
+  --sidebar: oklch(0.21 0.02 258);
+}
+
+@keyframes compass-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.compass-enter {
+  animation: compass-fade-up var(--dur-base) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .compass-enter {
+    animation: none;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Print / PDF (Genie Readiness "Print" button) ----------------------
+   handlePrint() forces the light theme so the PDF is white. These rules isolate
+   #genie-print-root, hide the app chrome (.no-print), reveal the print header
+   (.print-only), flatten cards (no shadows/tints) and control the page layout. */
+.print-only { display: none; }
+
+@media print {
+  @page { margin: 14mm; }
+
+  html.light, html.light body { background: #fff !important; }
+
+  /* isolate the report */
+  body * { visibility: hidden !important; }
+  #genie-print-root, #genie-print-root * { visibility: visible !important; }
+  #genie-print-root {
+    position: absolute !important;
+    left: 0; top: 0;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-size: 10.5pt;
+  }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+
+  /* FLAT: kill every shadow, glow, filter, tint and animation for print */
+  #genie-print-root * {
+    box-shadow: none !important;
+    filter: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+    background-image: none !important;
+  }
+  /* cards -> clean white with a hairline border, tighter radius/padding */
+  #genie-print-root section,
+  #genie-print-root .rounded-2xl,
+  #genie-print-root .rounded-xl,
+  #genie-print-root .rounded-lg {
+    background: #fff !important;
+    border: 1px solid #dcdfe4 !important;
+    border-radius: 6px !important;
+    padding: 14px !important;
+    break-inside: avoid;
+  }
+  /* explicit 2-column grids (screen breakpoints don't apply on paper) */
+  #genie-print-root .grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 12px !important;
+  }
+  /* "Readiness by pillar" (radar) + top gaps stack full-width, single column,
+     right under the score */
+  #genie-print-root .readiness-cols {
+    grid-template-columns: 1fr !important;
+  }
+  /* give the radar room now that it spans the full width */
+  #genie-print-root .readiness-cols svg { max-height: 74mm; }
+  /* tighten vertical rhythm */
+  #genie-print-root > * + * { margin-top: 12px !important; }
+
+  /* constrain the ring/radar SVGs so they don't dominate the page */
+  #genie-print-root svg { max-height: 46mm; height: auto; }
+
+  /* keep each pillar/gap item whole */
+  #genie-print-root li { break-inside: avoid; }
+
+  /* print header spacing */
+  #genie-print-root .print-only { margin-bottom: 10px !important; }
+}
+
+/* ── Ask Compass answers: rendered markdown (agent output, sanitized) ───────── */
+.compass-md { line-height: 1.6; overflow-wrap: anywhere; }
+.compass-md > div > *:first-child { margin-top: 0; }
+.compass-md > div > *:last-child { margin-bottom: 0; }
+.compass-md p { margin: 0.45rem 0; }
+.compass-md h1, .compass-md h2, .compass-md h3, .compass-md h4 {
+  margin: 0.9rem 0 0.35rem; font-weight: 600; line-height: 1.3; color: var(--foreground);
+}
+.compass-md h1 { font-size: 1.05rem; }
+.compass-md h2 { font-size: 1rem; }
+.compass-md h3, .compass-md h4 { font-size: 0.9rem; }
+.compass-md strong { font-weight: 600; color: var(--foreground); }
+.compass-md ul, .compass-md ol { margin: 0.35rem 0 0.5rem; padding-left: 1.2rem; }
+.compass-md ul { list-style: disc; }
+.compass-md ol { list-style: decimal; }
+.compass-md li { margin: 0.15rem 0; }
+.compass-md li::marker { color: var(--muted-foreground); }
+.compass-md a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.compass-md a.cite {
+  display: inline-flex; align-items: center; margin: 0 0.1rem; padding: 0 0.3rem; border-radius: 0.3rem;
+  font-size: 0.72rem; font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums;
+  color: var(--primary); background: color-mix(in oklch, var(--primary) 15%, transparent);
+}
+.compass-md code {
+  font-size: 0.8em; padding: 0.05rem 0.3rem; border-radius: 0.3rem; background: var(--muted);
+}
+.compass-md pre { margin: 0.5rem 0; padding: 0.6rem 0.7rem; border-radius: 0.5rem; background: var(--muted); overflow-x: auto; }
+.compass-md pre code { padding: 0; background: transparent; }
+.compass-md table { width: 100%; margin: 0.5rem 0; border-collapse: collapse; font-size: 0.8rem; }
+.compass-md th, .compass-md td { padding: 0.3rem 0.45rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.compass-md th { font-weight: 600; color: var(--muted-foreground); }
+.compass-md blockquote { margin: 0.5rem 0; padding-left: 0.7rem; border-left: 3px solid var(--border); color: var(--muted-foreground); }
+.compass-md hr { margin: 0.8rem 0; border: 0; border-top: 1px solid var(--border); }
+
+/* Global scan indicator: indeterminate bar while the scan job's compute starts. */
+@keyframes compass-scan-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+.compass-scan-indeterminate { animation: compass-scan-slide 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .compass-scan-indeterminate { animation: none; width: 100%; opacity: 0.6; } }
